@@ -14,6 +14,10 @@ solution. Without tests the teacher grades it manually.
 > Status: **stable** (2.4).
 >
 > 🌐 **Live demo:** [demo.codelabedu.com](https://demo.codelabedu.com) (log in as a guest, or use `teacher` / `student` with password `Demo-2026`; reset every night)
+>
+> **Video:** [Algorithm for Moodle walkthrough](https://youtu.be/RA2PL18nB7o)
+
+![Algorithm for Moodle interactive demo](docs/screenshots/hero.gif)
 
 ## ✨ Features
 
