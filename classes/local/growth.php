@@ -88,8 +88,13 @@ class growth {
                     $found[strtolower($name)] = ['kind' => 'var', 'id' => (string) ($b['id'] ?? '')];
                 }
                 $input = $input || ($b['type'] ?? '') === 'input';
-                foreach (['then', 'else', 'body'] as $k) {
+                foreach (['then', 'else', 'body', 'default'] as $k) {
                     $visit($b[$k] ?? []);
+                }
+                foreach (is_array($b['cases'] ?? null) ? $b['cases'] : [] as $cs) {
+                    if (is_array($cs)) {
+                        $visit($cs['body'] ?? []);
+                    }
                 }
             }
         };
@@ -133,9 +138,16 @@ class growth {
                     if (($b['id'] ?? null) === $target['id']) {
                         $list[$i]['expr'] = (string) $n;
                     }
-                    foreach (['then', 'else', 'body'] as $k) {
+                    foreach (['then', 'else', 'body', 'default'] as $k) {
                         if (isset($b[$k]) && is_array($b[$k])) {
                             $list[$i][$k] = $set($b[$k]);
+                        }
+                    }
+                    if (!empty($b['cases']) && is_array($b['cases'])) {
+                        foreach ($b['cases'] as $ci => $cs) {
+                            if (is_array($cs) && isset($cs['body']) && is_array($cs['body'])) {
+                                $list[$i]['cases'][$ci]['body'] = $set($cs['body']);
+                            }
                         }
                     }
                 }

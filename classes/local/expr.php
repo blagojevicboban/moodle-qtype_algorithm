@@ -355,4 +355,49 @@ class expr {
     protected function parse_or(): array {
         return $this->bin_level(fn() => $this->parse_and(), ['||']);
     }
+
+    /**
+     * Split a Switch case label into individual expressions by top-level commas (outside quotes and brackets).
+     *
+     * @param string $text comma-separated case values
+     * @return string[]
+     */
+    public static function split_case_values(string $text): array {
+        $out = [];
+        $cur = '';
+        $depth = 0;
+        $instr = false;
+        $len = strlen($text);
+        for ($i = 0; $i < $len; $i++) {
+            $c = $text[$i];
+            if ($instr) {
+                $cur .= $c;
+                if ($c === '\\' && $i + 1 < $len) {
+                    $cur .= $text[++$i];
+                } else if ($c === '"') {
+                    $instr = false;
+                }
+            } else if ($c === '"') {
+                $instr = true;
+                $cur .= $c;
+            } else if ($c === '(' || $c === '[') {
+                $depth++;
+                $cur .= $c;
+            } else if ($c === ')' || $c === ']') {
+                $depth = max(0, $depth - 1);
+                $cur .= $c;
+            } else if ($c === ',' && $depth === 0) {
+                if (trim($cur) !== '') {
+                    $out[] = trim($cur);
+                }
+                $cur = '';
+            } else {
+                $cur .= $c;
+            }
+        }
+        if (trim($cur) !== '') {
+            $out[] = trim($cur);
+        }
+        return $out;
+    }
 }

@@ -193,8 +193,13 @@ class interpreter {
                 throw new algorithm_error('notinloop', ['block' => $type === 'break' ? 'Break' : 'Continue']);
             }
             $loop = $inloop || in_array($type, ['for', 'while', 'dowhile'], true);
-            foreach (['then', 'else', 'body'] as $k) {
+            foreach (['then', 'else', 'body', 'default'] as $k) {
                 self::check_loops(is_array($b) ? ($b[$k] ?? []) : [], $loop);
+            }
+            if (is_array($b) && !empty($b['cases']) && is_array($b['cases'])) {
+                foreach ($b['cases'] as $cs) {
+                    self::check_loops(is_array($cs) ? ($cs['body'] ?? []) : [], $loop);
+                }
             }
         }
     }
@@ -1071,6 +1076,21 @@ class interpreter {
             case 'if':
                 $branch = js::truthy($this->eval_str($b['cond'] ?? '', $env)) ? ($b['then'] ?? []) : ($b['else'] ?? []);
                 return $this->run_list($branch, $env);
+            case 'switch':
+                $val = $this->eval_str($b['expr'] ?? '', $env);
+                $cases = is_array($b['cases'] ?? null) ? $b['cases'] : [];
+                foreach ($cases as $cs) {
+                    if (!is_array($cs)) {
+                        continue;
+                    }
+                    foreach (expr::split_case_values((string) ($cs['value'] ?? '')) as $part) {
+                        $cv = $this->eval_str($part, $env);
+                        if (js::strict_equals($val, $cv)) {
+                            return $this->run_list($cs['body'] ?? [], $env);
+                        }
+                    }
+                }
+                return $this->run_list($b['default'] ?? [], $env);
             case 'while':
                 while (js::truthy($this->eval_str($b['cond'] ?? '', $env))) {
                     $r = $this->run_list($b['body'] ?? [], $env);

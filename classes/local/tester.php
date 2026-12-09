@@ -289,8 +289,13 @@ class tester {
                         $found['matrix'] = true;
                     }
                 }
-                foreach (['then', 'else', 'body'] as $child) {
+                foreach (['then', 'else', 'body', 'default'] as $child) {
                     $walk($b[$child] ?? []);
+                }
+                foreach (is_array($b['cases'] ?? null) ? $b['cases'] : [] as $cs) {
+                    if (is_array($cs)) {
+                        $walk($cs['body'] ?? []);
+                    }
                 }
             }
         };

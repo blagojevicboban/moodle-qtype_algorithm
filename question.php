@@ -472,9 +472,16 @@ class qtype_algorithm_question extends question_graded_automatically {
                 continue;
             }
             $count++;
-            foreach (['then', 'else', 'body'] as $child) {
+            foreach (['then', 'else', 'body', 'default'] as $child) {
                 if (!empty($block[$child]) && is_array($block[$child])) {
                     $count += self::count_blocks($block[$child]);
+                }
+            }
+            if (!empty($block['cases']) && is_array($block['cases'])) {
+                foreach ($block['cases'] as $cs) {
+                    if (is_array($cs) && !empty($cs['body']) && is_array($cs['body'])) {
+                        $count += self::count_blocks($cs['body']);
+                    }
                 }
             }
         }

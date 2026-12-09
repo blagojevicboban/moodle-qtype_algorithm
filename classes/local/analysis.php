@@ -35,7 +35,7 @@ class analysis {
     const MAX_TEXT = 200;
 
     /** Keys of a block that hold other blocks. */
-    const CHILDREN = ['then', 'else', 'body'];
+    const CHILDREN = ['then', 'else', 'body', 'default'];
 
     /**
      * Analyse the answers.
@@ -205,6 +205,13 @@ class analysis {
                 foreach (self::CHILDREN as $key) {
                     if (!empty($b[$key]) && is_array($b[$key])) {
                         $walk($b[$key], $path . '/' . $type . '.' . $key);
+                    }
+                }
+                if (!empty($b['cases']) && is_array($b['cases'])) {
+                    foreach ($b['cases'] as $ci => $cs) {
+                        if (is_array($cs) && !empty($cs['body']) && is_array($cs['body'])) {
+                            $walk($cs['body'], $path . '/' . $type . '.case' . $ci);
+                        }
                     }
                 }
             }

@@ -99,15 +99,28 @@ class parsons {
                 continue;
             }
             $copy = $b;
-            foreach (['then', 'else', 'body'] as $key) {
+            foreach (['then', 'else', 'body', 'default'] as $key) {
                 if (array_key_exists($key, $copy)) {
                     $copy[$key] = [];
                 }
             }
+            if (!empty($copy['cases']) && is_array($copy['cases'])) {
+                $copy['cases'] = array_map(
+                    fn($cs) => is_array($cs) ? array_merge($cs, ['body' => []]) : $cs,
+                    $copy['cases']
+                );
+            }
             $out[] = $copy;
-            foreach (['then', 'else', 'body'] as $key) {
+            foreach (['then', 'else', 'body', 'default'] as $key) {
                 if (!empty($b[$key]) && is_array($b[$key])) {
                     $this->flatten($b[$key], $out);
+                }
+            }
+            if (!empty($b['cases']) && is_array($b['cases'])) {
+                foreach ($b['cases'] as $cs) {
+                    if (is_array($cs) && !empty($cs['body']) && is_array($cs['body'])) {
+                        $this->flatten($cs['body'], $out);
+                    }
                 }
             }
         }

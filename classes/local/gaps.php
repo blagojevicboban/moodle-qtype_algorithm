@@ -30,13 +30,14 @@ class gaps {
 
     /** Fields that can be emptied, for each kind of block. */
     const FIELDS = [
-        'assign' => ['expr'], 'if' => ['cond'], 'while' => ['cond'], 'dowhile' => ['cond'], 'for' => ['start', 'end'],
+        'assign' => ['expr'], 'if' => ['cond'], 'switch' => ['expr'], 'while' => ['cond'], 'dowhile' => ['cond'],
+        'for' => ['start', 'end'],
         'output' => ['expr'], 'return' => ['expr'], 'call' => ['expr'], 'write' => ['expr'], 'forward' => ['distance'],
         'turn' => ['angle'],
     ];
 
     /** Keys of a block that hold other blocks. */
-    const CHILDREN = ['then', 'else', 'body'];
+    const CHILDREN = ['then', 'else', 'body', 'default'];
 
     /**
      * The starting algorithm of a fill-the-gaps problem.
@@ -90,6 +91,13 @@ class gaps {
             foreach (self::CHILDREN as $key) {
                 if (!empty($b[$key]) && is_array($b[$key])) {
                     self::collect($b[$key], array_merge($here, [$key]), $out);
+                }
+            }
+            if (!empty($b['cases']) && is_array($b['cases'])) {
+                foreach ($b['cases'] as $ci => $cs) {
+                    if (is_array($cs) && !empty($cs['body']) && is_array($cs['body'])) {
+                        self::collect($cs['body'], array_merge($here, ['cases', $ci, 'body']), $out);
+                    }
                 }
             }
         }

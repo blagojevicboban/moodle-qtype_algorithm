@@ -218,6 +218,25 @@ cases.push(['return from inside a loop', (() => {
         B('return', {expr: '-1'})]});
     return p;
 })()]);
+cases.push(['switch integer and default', prog(dek('d'), B('input', {target: 'd'}), B('switch', {
+    expr: 'd',
+    cases: [
+        {value: '1, 2, 3, 4, 5', body: [out('"Workday"')]},
+        {value: '6, 7', body: [out('"Weekend"')]},
+    ],
+    'default': [out('"Invalid"')],
+})), ['3', '6', '9']]);
+cases.push(['switch string', prog(B('declare', {name: 'op', varType: 'String'}), B('input', {target: 'op'}), B('switch', {
+    expr: 'op',
+    cases: [
+        {value: '"+"', body: [out('2 + 3')]},
+        {value: '"-", "minus"', body: [out('2 - 3')]},
+    ],
+    'default': [out('"?"')],
+})), ['+', 'minus', '*']]);
+cases.push(['break inside switch in loop', prog(dek('i'), B('for', {variable: 'i', start: '1', end: '5', step: '1', body: [
+    B('switch', {expr: 'i', cases: [{value: '3', body: [B('break')]}], 'default': [out('i')]})]}))]);
+cases.push(['break inside switch outside loop', prog(B('switch', {expr: '1', cases: [{value: '1', body: [B('break')]}], 'default': []}))]);
 
 // 2.5.3: strings and arrays cannot fill the memory of the grading server.
 // Records (2.21): fields, copies, arrays of records, input into fields, output, and the errors.

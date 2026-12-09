@@ -28,10 +28,10 @@ namespace qtype_algorithm\local;
  */
 class order {
     /** Keys of a block that hold other blocks. */
-    const CHILDREN = ['then', 'else', 'body'];
+    const CHILDREN = ['then', 'else', 'body', 'default'];
 
     /** Keys of a block that do not change what it does. */
-    const IGNORED = ['id', 'note', 'collapsed', 'gaps', 'then', 'else', 'body'];
+    const IGNORED = ['id', 'note', 'collapsed', 'gaps', 'then', 'else', 'body', 'default'];
 
     /**
      * Compare an arrangement with the solution.
@@ -82,6 +82,13 @@ class order {
                         $walk($b[$child], $key . '/' . $sig . '.' . $child);
                     }
                 }
+                if (!empty($b['cases']) && is_array($b['cases'])) {
+                    foreach ($b['cases'] as $ci => $cs) {
+                        if (is_array($cs) && isset($cs['body']) && is_array($cs['body'])) {
+                            $walk($cs['body'], $key . '/' . $sig . '.case' . $ci);
+                        }
+                    }
+                }
             }
         };
         foreach (array_values($model['functions'] ?? []) as $k => $f) {
@@ -100,6 +107,12 @@ class order {
      */
     public static function signature(array $b): string {
         $fields = array_diff_key($b, array_flip(self::IGNORED));
+        if (isset($fields['cases']) && is_array($fields['cases'])) {
+            $fields['cases'] = array_map(
+                fn($cs) => is_array($cs) ? ($cs['value'] ?? '') : '',
+                $fields['cases']
+            );
+        }
         ksort($fields);
         return preg_replace('/\s+/u', '', \core_text::strtolower(json_encode($fields, JSON_UNESCAPED_UNICODE)));
     }
