@@ -24,6 +24,8 @@
 import {AlgorithmEditor} from 'tiny_algorithm/editor';
 import {TestsPanel, cleanTest} from 'tiny_algorithm/tests';
 import {cloneProgram, createProgram, deserialize, serialize} from 'tiny_algorithm/model';
+import {CODELAB_LANGS, algorithmToCodelabXml} from 'tiny_algorithm/codelabexport';
+import {languageLabels} from 'tiny_algorithm/codegen';
 import {getString} from 'core/str';
 import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
@@ -113,8 +115,10 @@ export const init = async(lang, codeConfig = {}) => {
 
     // Starting template: its own editor, shown when the teacher ticks the option.
     let template = null;
-    const [copyLabel, emptyLabel] = await Promise.all([
-        getString('copyfromsolution', 'qtype_algorithm'), getString('emptytemplate', 'qtype_algorithm')]);
+    const [copyLabel, emptyLabel, exportLabel] = await Promise.all([
+        getString('copyfromsolution', 'qtype_algorithm'),
+        getString('emptytemplate', 'qtype_algorithm'),
+        getString('exportcodelab', 'qtype_algorithm')]);
     const button = (label, onclick) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -146,4 +150,40 @@ export const init = async(lang, codeConfig = {}) => {
         useTemplate.addEventListener('change', showTemplate);
         showTemplate();
     }
+
+    // Export this Algorithm question (solution, optional template and tests) as a native CodeLab Moodle XML file.
+    const expBar = document.createElement('div');
+    expBar.className = 'd-flex align-items-center gap-2 mt-2 flex-wrap';
+    const langSel = document.createElement('select');
+    langSel.className = 'form-control form-control-sm w-auto';
+    langSel.setAttribute('aria-label', exportLabel);
+    Object.keys(CODELAB_LANGS).forEach((key) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = languageLabels[key] || key;
+        langSel.append(opt);
+    });
+    const expBtn = button(exportLabel, () => {
+        panel.refreshExpected();
+        const nameEl = field('name');
+        const qtEl = document.querySelector('textarea[name="questiontext[text]"]');
+        const qName = (nameEl && nameEl.value.trim()) || 'Algorithm';
+        const xml = algorithmToCodelabXml({
+            name: qName,
+            questiontext: (qtEl && qtEl.value) || '',
+            solution: solution.getProgram(),
+            template: template && useTemplate && useTemplate.checked ? template.getProgram() : null,
+            tests: panel.tests,
+            tolerance: Number(tolerance && tolerance.value) || 0.001,
+        }, langSel.value);
+        const blob = new Blob([xml], {type: 'application/xml;charset=utf-8'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${qName.replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 40) || 'question'}-codelab-${langSel.value}.xml`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    expBtn.className = 'btn btn-outline-secondary btn-sm';
+    expBar.append(langSel, expBtn);
+    testsHost.append(expBar);
 };

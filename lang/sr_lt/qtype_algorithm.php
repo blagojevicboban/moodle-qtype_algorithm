@@ -46,6 +46,7 @@ $string['efficiencypenaltyapplied'] = 'Zbog toga se od ocene oduzima {$a} %.';
 $string['efficiencypenaltyrange'] = 'Umanjenje je procenat od 0 do 100.';
 $string['emptytemplate'] = 'Prazan';
 $string['expected'] = 'Očekivano';
+$string['exportcodelab'] = 'Izvezi u CodeLab (.xml)';
 $string['failed'] = 'Nije prošao';
 $string['gaps'] = 'Popuni praznine';
 $string['gaps_help'] = 'Kad je veće od 0, učenici ne crtaju algoritam: dobijaju rešenje u kome je ovoliko izraza i uslova ispražnjeno (izabranih nasumično na početku pokušaja) i upisuju samo delove koji nedostaju. Blokovi se ne dodaju, ne pomeraju i ne brišu. Odgovor se ocenjuje testovima. Ne koristi se u Parsonsovom zadatku.';

@@ -46,6 +46,7 @@ $string['efficiencypenaltyapplied'] = 'Because of this, {$a} % is taken from the
 $string['efficiencypenaltyrange'] = 'The penalty is a percent from 0 to 100.';
 $string['emptytemplate'] = 'Empty';
 $string['expected'] = 'Expected';
+$string['exportcodelab'] = 'Export to CodeLab (.xml)';
 $string['failed'] = 'Failed';
 $string['gaps'] = 'Fill the gaps';
 $string['gaps_help'] = 'When more than 0, students do not draw the algorithm: they get the solution with this many expressions and conditions emptied (chosen at random when the attempt starts) and type only the missing parts. The blocks cannot be added, moved or deleted. The answer is graded with the tests. Not used in a Parsons problem.';

@@ -1,0 +1,774 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category><text>$course$/top/Algoritmi Starter Pack/01 Osnove</text></category>
+  </question>
+  <question type="algorithm">
+    <name><text>Površina i obim pravougaonika</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj dva cela broja <em>a</em> i <em>b</em> (stranice pravougaonika). Ispiši površinu u prvom redu i obim u drugom redu.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiUmVjdGFuZ2xlIiwiZnVuY3Rpb25zIjpbeyJuYW1lIjoiTWFpbiIsInBhcmFtcyI6W10sInJldHVyblR5cGUiOm51bGwsImJvZHkiOlt7ImlkIjoibm14Zmp0MWt6MCIsInR5cGUiOiJkZWNsYXJlIiwibmFtZSI6ImEsIGIiLCJ2YXJUeXBlIjoiSW50ZWdlciIsInNpemUiOiIiLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxa3oxIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoiYSJ9LHsiaWQiOiJubXhmanQxa3oyIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoiYiJ9LHsiaWQiOiJubXhmanQxa3ozIiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJhICogYiIsIm5ld2xpbmUiOnRydWV9LHsiaWQiOiJubXhmanQxa3o0IiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiIyICogKGEgKyBiKSIsIm5ld2xpbmUiOnRydWV9XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"3\n4","expected":"12\n14","hidden":false,"weight":1},{"inputs":"5\n5","expected":"25\n20","hidden":false,"weight":1},{"inputs":"10\n2","expected":"20\n24","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Celzijus u Farenhajt</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj temperaturu u stepenima Celzijusa (Real) i ispiši je u Farenhajtima: <code>F = C * 9 / 5 + 32</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQ3RvRiIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDUiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJjIiwidmFyVHlwZSI6IlJlYWwiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwwNiIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImMifSx7ImlkIjoibm14Zmp0MWwwNyIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiYyAqIDkgLyA1ICsgMzIiLCJuZXdsaW5lIjp0cnVlfV19XX0=</solution>
+    <template></template>
+    <tests>[{"inputs":"0","expected":"32","hidden":false,"weight":1},{"inputs":"100","expected":"212","hidden":false,"weight":1},{"inputs":"25","expected":"77","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Zamena vrednosti dve promenljive</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj dva cela broja <em>a</em> i <em>b</em>, zameni im vrednosti pomoću pomoćne promenljive, pa ispiši <em>a</em> i <em>b</em> u posebnim redovima.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiU3dhcCIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDgiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJhLCBiLCB0IiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwwOSIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImEifSx7ImlkIjoibm14Zmp0MWwwYSIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImIifSx7ImlkIjoibm14Zmp0MWwwYiIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJ0IiwiZXhwciI6ImEifSx7ImlkIjoibm14Zmp0MWwwYyIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJhIiwiZXhwciI6ImIifSx7ImlkIjoibm14Zmp0MWwwZCIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJiIiwiZXhwciI6InQifSx7ImlkIjoibm14Zmp0MWwwZSIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiYSIsIm5ld2xpbmUiOnRydWV9LHsiaWQiOiJubXhmanQxbDBmIiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJiIiwibmV3bGluZSI6dHJ1ZX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"3\n7","expected":"7\n3","hidden":false,"weight":1},{"inputs":"-2\n10","expected":"10\n-2","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Zbir cifara dvocifrenog broja</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj pozitivan dvocifreni ceo broj <em>n</em> i ispiši zbir njegovih cifara.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiRGlnaXRzMiIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMGciLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJuIiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwwaCIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6Im4ifSx7ImlkIjoibm14Zmp0MWwwaSIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiSW50KG4gLyAxMCkgKyAobiBtb2QgMTApIiwibmV3bGluZSI6dHJ1ZX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"47","expected":"11","hidden":false,"weight":1},{"inputs":"90","expected":"9","hidden":false,"weight":1},{"inputs":"19","expected":"10","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="category">
+    <category><text>$course$/top/Algoritmi Starter Pack/02 Grananje</text></category>
+  </question>
+  <question type="algorithm">
+    <name><text>Paran ili neparan</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj ceo broj <em>n</em>. Ispiši <code>Even</code> ako je paran, inače <code>Odd</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiRXZlbk9kZCIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMGoiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJuIiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwwayIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6Im4ifSx7ImlkIjoibm14Zmp0MWwwbiIsInR5cGUiOiJpZiIsImNvbmQiOiJuIG1vZCAyID0gMCIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwwbCIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiXCJFdmVuXCIiLCJuZXdsaW5lIjp0cnVlfV0sImVsc2UiOlt7ImlkIjoibm14Zmp0MWwwbSIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiXCJPZGRcIiIsIm5ld2xpbmUiOnRydWV9XX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"4","expected":"Even","hidden":false,"weight":1},{"inputs":"7","expected":"Odd","hidden":false,"weight":1},{"inputs":"0","expected":"Even","hidden":true,"weight":1},{"inputs":"-3","expected":"Odd","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>if</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Maksimum tri broja</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj tri cela broja i ispiši najveći.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiTWF4MyIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMG8iLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJhLCBiLCBjLCBtIiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwwcCIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImEifSx7ImlkIjoibm14Zmp0MWwwcSIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImIifSx7ImlkIjoibm14Zmp0MWwwciIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImMifSx7ImlkIjoibm14Zmp0MWwwcyIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJtIiwiZXhwciI6ImEifSx7ImlkIjoibm14Zmp0MWwwdSIsInR5cGUiOiJpZiIsImNvbmQiOiJiID4gbSIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwwdCIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJtIiwiZXhwciI6ImIifV0sImVsc2UiOltdfSx7ImlkIjoibm14Zmp0MWwwdyIsInR5cGUiOiJpZiIsImNvbmQiOiJjID4gbSIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwwdiIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJtIiwiZXhwciI6ImMifV0sImVsc2UiOltdfSx7ImlkIjoibm14Zmp0MWwweCIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoibSIsIm5ld2xpbmUiOnRydWV9XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"3\n9\n5","expected":"9","hidden":false,"weight":1},{"inputs":"8\n2\n1","expected":"8","hidden":false,"weight":1},{"inputs":"-5\n-1\n-9","expected":"-1","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>if</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Prestupna godina</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj godinu (Integer). Ispiši <code>Yes</code> ako je prestupna, inače <code>No</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiTGVhcCIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMHkiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJ5IiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwweiIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6InkifSx7ImlkIjoibm14Zmp0MWwwMTIiLCJ0eXBlIjoiaWYiLCJjb25kIjoiKHkgbW9kIDQwMCA9IDApIG9yICgoeSBtb2QgNCA9IDApIGFuZCAoeSBtb2QgMTAwIDw+IDApKSIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwwMTAiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6IlwiWWVzXCIiLCJuZXdsaW5lIjp0cnVlfV0sImVsc2UiOlt7ImlkIjoibm14Zmp0MWwwMTEiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6IlwiTm9cIiIsIm5ld2xpbmUiOnRydWV9XX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"2024","expected":"Yes","hidden":false,"weight":1},{"inputs":"1900","expected":"No","hidden":false,"weight":1},{"inputs":"2000","expected":"Yes","hidden":true,"weight":1},{"inputs":"2023","expected":"No","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>if</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Radni dan ili vikend (Switch)</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj redni broj dana u nedelji (1–7). Pomoću bloka <strong>Switch</strong> ispiši <code>Workday</code> za 1–5, <code>Weekend</code> za 6–7 ili <code>Invalid</code> inače.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiRGF5S2luZCIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDEzIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoiZCIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMDE0IiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoiZCJ9LHsiaWQiOiJubXhmanQxbDAxOCIsInR5cGUiOiJzd2l0Y2giLCJleHByIjoiZCIsImNhc2VzIjpbeyJ2YWx1ZSI6IjEsIDIsIDMsIDQsIDUiLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDE1IiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJcIldvcmtkYXlcIiIsIm5ld2xpbmUiOnRydWV9XX0seyJ2YWx1ZSI6IjYsIDciLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDE2IiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJcIldlZWtlbmRcIiIsIm5ld2xpbmUiOnRydWV9XX1dLCJkZWZhdWx0IjpbeyJpZCI6Im5teGZqdDFsMDE3IiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJcIkludmFsaWRcIiIsIm5ld2xpbmUiOnRydWV9XX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"3","expected":"Workday","hidden":false,"weight":1},{"inputs":"6","expected":"Weekend","hidden":false,"weight":1},{"inputs":"0","expected":"Invalid","hidden":true,"weight":1},{"inputs":"7","expected":"Weekend","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Jednostavan kalkulator (Switch)</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj dva cela broja <em>a</em>, <em>b</em> i znak operacije (<code>+</code>, <code>-</code>, <code>*</code>). Ispiši rezultat pomoću bloka <strong>Switch</strong>, ili <code>?</code> za nepoznatu operaciju.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQ2FsYyIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDE5IiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoiYSwgYiIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMDFhIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoib3AiLCJ2YXJUeXBlIjoiU3RyaW5nIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMDFiIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoiYSJ9LHsiaWQiOiJubXhmanQxbDAxYyIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImIifSx7ImlkIjoibm14Zmp0MWwwMWQiLCJ0eXBlIjoiaW5wdXQiLCJ0YXJnZXQiOiJvcCJ9LHsiaWQiOiJubXhmanQxbDAxaSIsInR5cGUiOiJzd2l0Y2giLCJleHByIjoib3AiLCJjYXNlcyI6W3sidmFsdWUiOiJcIitcIiIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwwMWUiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6ImEgKyBiIiwibmV3bGluZSI6dHJ1ZX1dfSx7InZhbHVlIjoiXCItXCIiLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDFmIiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJhIC0gYiIsIm5ld2xpbmUiOnRydWV9XX0seyJ2YWx1ZSI6IlwiKlwiIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDAxZyIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiYSAqIGIiLCJuZXdsaW5lIjp0cnVlfV19XSwiZGVmYXVsdCI6W3siaWQiOiJubXhmanQxbDAxaCIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiXCI/XCIiLCJuZXdsaW5lIjp0cnVlfV19XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"6\n4\n+","expected":"10","hidden":false,"weight":1},{"inputs":"6\n4\n*","expected":"24","hidden":false,"weight":1},{"inputs":"6\n4\n-","expected":"2","hidden":true,"weight":1},{"inputs":"6\n4\n/","expected":"?","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="category">
+    <category><text>$course$/top/Algoritmi Starter Pack/03 Petlje</text></category>
+  </question>
+  <question type="algorithm">
+    <name><text>Zbir brojeva od 1 do N</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj pozitivan ceo broj <em>n</em> i ispiši zbir 1 + 2 + … + <em>n</em> pomoću petlje.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiU3VtTiIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDFqIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoibiwgaSwgcyIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMDFrIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoibiJ9LHsiaWQiOiJubXhmanQxbDAxbCIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJzIiwiZXhwciI6IjAifSx7ImlkIjoibm14Zmp0MWwwMW4iLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIxIiwiZW5kIjoibiIsInN0ZXAiOiIxIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDAxbSIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJzIiwiZXhwciI6InMgKyBpIn1dfSx7ImlkIjoibm14Zmp0MWwwMW8iLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6InMiLCJuZXdsaW5lIjp0cnVlfV19XX0=</solution>
+    <template></template>
+    <tests>[{"inputs":"5","expected":"15","hidden":false,"weight":1},{"inputs":"1","expected":"1","hidden":false,"weight":1},{"inputs":"100","expected":"5050","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>for</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Faktorijel (iterativno)</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj nenegativan ceo broj <em>n</em> i ispiši <em>n!</em>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiRmFjdEl0ZXIiLCJmdW5jdGlvbnMiOlt7Im5hbWUiOiJNYWluIiwicGFyYW1zIjpbXSwicmV0dXJuVHlwZSI6bnVsbCwiYm9keSI6W3siaWQiOiJubXhmanQxbDAxcCIsInR5cGUiOiJkZWNsYXJlIiwibmFtZSI6Im4sIGksIGYiLCJ2YXJUeXBlIjoiSW50ZWdlciIsInNpemUiOiIiLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDAxcSIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6Im4ifSx7ImlkIjoibm14Zmp0MWwwMXIiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoiZiIsImV4cHIiOiIxIn0seyJpZCI6Im5teGZqdDFsMDF0IiwidHlwZSI6ImZvciIsInZhcmlhYmxlIjoiaSIsInN0YXJ0IjoiMiIsImVuZCI6Im4iLCJzdGVwIjoiMSIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwwMXMiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoiZiIsImV4cHIiOiJmICogaSJ9XX0seyJpZCI6Im5teGZqdDFsMDF1IiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJmIiwibmV3bGluZSI6dHJ1ZX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"5","expected":"120","hidden":false,"weight":1},{"inputs":"0","expected":"1","hidden":false,"weight":1},{"inputs":"7","expected":"5040","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Broj cifara celog broja</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj pozitivan ceo broj <em>n</em> i ispiši koliko cifara ima.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQ291bnREaWdpdHMiLCJmdW5jdGlvbnMiOlt7Im5hbWUiOiJNYWluIiwicGFyYW1zIjpbXSwicmV0dXJuVHlwZSI6bnVsbCwiYm9keSI6W3siaWQiOiJubXhmanQxbDAxdiIsInR5cGUiOiJkZWNsYXJlIiwibmFtZSI6Im4sIGMiLCJ2YXJUeXBlIjoiSW50ZWdlciIsInNpemUiOiIiLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDAxdyIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6Im4ifSx7ImlkIjoibm14Zmp0MWwwMXgiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoiYyIsImV4cHIiOiIwIn0seyJpZCI6Im5teGZqdDFsMDIwIiwidHlwZSI6ImRvd2hpbGUiLCJjb25kIjoibiA+IDAiLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDF5IiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6ImMiLCJleHByIjoiYyArIDEifSx7ImlkIjoibm14Zmp0MWwwMXoiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoibiIsImV4cHIiOiJJbnQobiAvIDEwKSJ9XX0seyJpZCI6Im5teGZqdDFsMDIxIiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJjIiwibmV3bGluZSI6dHJ1ZX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"12345","expected":"5","hidden":false,"weight":1},{"inputs":"7","expected":"1","hidden":false,"weight":1},{"inputs":"1000","expected":"4","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Obrnuti zapis broja</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj pozitivan ceo broj <em>n</em> i ispiši broj dobijen obrtanjem njegovih cifara.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiUmV2ZXJzZUludCIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDIyIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoibiwgciIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMDIzIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoibiJ9LHsiaWQiOiJubXhmanQxbDAyNCIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJyIiwiZXhwciI6IjAifSx7ImlkIjoibm14Zmp0MWwwMjciLCJ0eXBlIjoid2hpbGUiLCJjb25kIjoibiA+IDAiLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDI1IiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6InIiLCJleHByIjoiciAqIDEwICsgKG4gbW9kIDEwKSJ9LHsiaWQiOiJubXhmanQxbDAyNiIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJuIiwiZXhwciI6IkludChuIC8gMTApIn1dfSx7ImlkIjoibm14Zmp0MWwwMjgiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6InIiLCJuZXdsaW5lIjp0cnVlfV19XX0=</solution>
+    <template></template>
+    <tests>[{"inputs":"1234","expected":"4321","hidden":false,"weight":1},{"inputs":"500","expected":"5","hidden":false,"weight":1},{"inputs":"9081","expected":"1809","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>while</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Provera da li je broj prost</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj ceo broj <em>n</em>. Ispiši <code>Prime</code> ako je prost, inače <code>Not prime</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiUHJpbWVDaGVjayIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDI5IiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoibiwgaSIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMDJhIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoib2siLCJ2YXJUeXBlIjoiQm9vbGVhbiIsInNpemUiOiIiLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDAyYiIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6Im4ifSx7ImlkIjoibm14Zmp0MWwwMmMiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0Ijoib2siLCJleHByIjoibiA+PSAyIn0seyJpZCI6Im5teGZqdDFsMDJkIiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6ImkiLCJleHByIjoiMiJ9LHsiaWQiOiJubXhmanQxbDAyaCIsInR5cGUiOiJ3aGlsZSIsImNvbmQiOiJvayBhbmQgKGkgKiBpIDw9IG4pIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDAyZiIsInR5cGUiOiJpZiIsImNvbmQiOiJuIG1vZCBpID0gMCIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwwMmUiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0Ijoib2siLCJleHByIjoiZmFsc2UifV0sImVsc2UiOltdfSx7ImlkIjoibm14Zmp0MWwwMmciLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoiaSIsImV4cHIiOiJpICsgMSJ9XX0seyJpZCI6Im5teGZqdDFsMDJrIiwidHlwZSI6ImlmIiwiY29uZCI6Im9rIiwidGhlbiI6W3siaWQiOiJubXhmanQxbDAyaSIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiXCJQcmltZVwiIiwibmV3bGluZSI6dHJ1ZX1dLCJlbHNlIjpbeyJpZCI6Im5teGZqdDFsMDJqIiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJcIk5vdCBwcmltZVwiIiwibmV3bGluZSI6dHJ1ZX1dfV19XX0=</solution>
+    <template></template>
+    <tests>[{"inputs":"17","expected":"Prime","hidden":false,"weight":1},{"inputs":"18","expected":"Not prime","hidden":false,"weight":1},{"inputs":"1","expected":"Not prime","hidden":true,"weight":1},{"inputs":"2","expected":"Prime","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Zbir brojeva do nule</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitavaj cele brojeve dok se ne unese 0, pa ispiši njihov zbir.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiU3VtWmVybyIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDJsIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoieCwgcyIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMDJtIiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6InMiLCJleHByIjoiMCJ9LHsiaWQiOiJubXhmanQxbDAycCIsInR5cGUiOiJkb3doaWxlIiwiY29uZCI6InggPD4gMCIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwwMm4iLCJ0eXBlIjoiaW5wdXQiLCJ0YXJnZXQiOiJ4In0seyJpZCI6Im5teGZqdDFsMDJvIiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6InMiLCJleHByIjoicyArIHgifV19LHsiaWQiOiJubXhmanQxbDAycSIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoicyIsIm5ld2xpbmUiOnRydWV9XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"4\n5\n-2\n0","expected":"7","hidden":false,"weight":1},{"inputs":"0","expected":"0","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="category">
+    <category><text>$course$/top/Algoritmi Starter Pack/04 Nizovi i matrice</text></category>
+  </question>
+  <question type="algorithm">
+    <name><text>Zbir elemenata niza</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj <em>n</em>, zatim učitaj <em>n</em> celih brojeva u niz i ispiši njihov zbir.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQXJyU3VtIiwiZnVuY3Rpb25zIjpbeyJuYW1lIjoiTWFpbiIsInBhcmFtcyI6W10sInJldHVyblR5cGUiOm51bGwsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwwMnIiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJuLCBpLCBzIiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwwMnMiLCJ0eXBlIjoiaW5wdXQiLCJ0YXJnZXQiOiJuIn0seyJpZCI6Im5teGZqdDFsMDJ0IiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoiYSIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6Im4iLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDAydSIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJzIiwiZXhwciI6IjAifSx7ImlkIjoibm14Zmp0MWwwMngiLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIwIiwiZW5kIjoibiAtIDEiLCJzdGVwIjoiMSIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwwMnYiLCJ0eXBlIjoiaW5wdXQiLCJ0YXJnZXQiOiJhW2ldIn0seyJpZCI6Im5teGZqdDFsMDJ3IiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6InMiLCJleHByIjoicyArIGFbaV0ifV19LHsiaWQiOiJubXhmanQxbDAyeSIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoicyIsIm5ld2xpbmUiOnRydWV9XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"4\n1\n2\n3\n4","expected":"10","hidden":false,"weight":1},{"inputs":"3\n-5\n10\n2","expected":"7","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>array</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Najveći element niza</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj <em>n</em> (&ge; 1), zatim učitaj <em>n</em> celih brojeva u niz i ispiši najveći element.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQXJyTWF4IiwiZnVuY3Rpb25zIjpbeyJuYW1lIjoiTWFpbiIsInBhcmFtcyI6W10sInJldHVyblR5cGUiOm51bGwsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwwMnoiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJuLCBpLCBtIiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwwMzAiLCJ0eXBlIjoiaW5wdXQiLCJ0YXJnZXQiOiJuIn0seyJpZCI6Im5teGZqdDFsMDMxIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoiYSIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6Im4iLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDAzMyIsInR5cGUiOiJmb3IiLCJ2YXJpYWJsZSI6ImkiLCJzdGFydCI6IjAiLCJlbmQiOiJuIC0gMSIsInN0ZXAiOiIxIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDAzMiIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImFbaV0ifV19LHsiaWQiOiJubXhmanQxbDAzNCIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJtIiwiZXhwciI6ImFbMF0ifSx7ImlkIjoibm14Zmp0MWwwMzciLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIxIiwiZW5kIjoibiAtIDEiLCJzdGVwIjoiMSIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwwMzYiLCJ0eXBlIjoiaWYiLCJjb25kIjoiYVtpXSA+IG0iLCJ0aGVuIjpbeyJpZCI6Im5teGZqdDFsMDM1IiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6Im0iLCJleHByIjoiYVtpXSJ9XSwiZWxzZSI6W119XX0seyJpZCI6Im5teGZqdDFsMDM4IiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJtIiwibmV3bGluZSI6dHJ1ZX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"5\n3\n9\n2\n7\n1","expected":"9","hidden":false,"weight":1},{"inputs":"3\n-8\n-2\n-5","expected":"-2","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>array</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Broj pozitivnih elemenata u nizu</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj <em>n</em> i <em>n</em> celih brojeva u niz. Ispiši koliko elemenata je strogo veće od 0.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQ291bnRQb3MiLCJmdW5jdGlvbnMiOlt7Im5hbWUiOiJNYWluIiwicGFyYW1zIjpbXSwicmV0dXJuVHlwZSI6bnVsbCwiYm9keSI6W3siaWQiOiJubXhmanQxbDAzOSIsInR5cGUiOiJkZWNsYXJlIiwibmFtZSI6Im4sIGksIGMiLCJ2YXJUeXBlIjoiSW50ZWdlciIsInNpemUiOiIiLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDAzYSIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6Im4ifSx7ImlkIjoibm14Zmp0MWwwM2IiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJhIiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoibiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMDNjIiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6ImMiLCJleHByIjoiMCJ9LHsiaWQiOiJubXhmanQxbDAzZyIsInR5cGUiOiJmb3IiLCJ2YXJpYWJsZSI6ImkiLCJzdGFydCI6IjAiLCJlbmQiOiJuIC0gMSIsInN0ZXAiOiIxIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDAzZCIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImFbaV0ifSx7ImlkIjoibm14Zmp0MWwwM2YiLCJ0eXBlIjoiaWYiLCJjb25kIjoiYVtpXSA+IDAiLCJ0aGVuIjpbeyJpZCI6Im5teGZqdDFsMDNlIiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6ImMiLCJleHByIjoiYyArIDEifV0sImVsc2UiOltdfV19LHsiaWQiOiJubXhmanQxbDAzaCIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiYyIsIm5ld2xpbmUiOnRydWV9XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"5\n-1\n0\n4\n7\n-3","expected":"2","hidden":false,"weight":1},{"inputs":"3\n-2\n-1\n0","expected":"0","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>array</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Sortiranje niza (rastuće)</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj <em>n</em> i <em>n</em> celih brojeva u niz. Sortiraj niz u rastućem poretku i ispiši svaki element u posebnom redu.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQnViYmxlU29ydCIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMDNpIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoibiwgaSwgaiwgdCIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMDNqIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoibiJ9LHsiaWQiOiJubXhmanQxbDAzayIsInR5cGUiOiJkZWNsYXJlIiwibmFtZSI6ImEiLCJ2YXJUeXBlIjoiSW50ZWdlciIsInNpemUiOiJuIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwxM20iLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIwIiwiZW5kIjoibiAtIDEiLCJzdGVwIjoiMSIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxM2wiLCJ0eXBlIjoiaW5wdXQiLCJ0YXJnZXQiOiJhW2ldIn1dfSx7ImlkIjoibm14Zmp0MWwxM3MiLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIwIiwiZW5kIjoibiAtIDIiLCJzdGVwIjoiMSIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxM3IiLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJqIiwic3RhcnQiOiIwIiwiZW5kIjoibiAtIDIgLSBpIiwic3RlcCI6IjEiLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTNxIiwidHlwZSI6ImlmIiwiY29uZCI6ImFbal0gPiBhW2ogKyAxXSIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwxM24iLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoidCIsImV4cHIiOiJhW2pdIn0seyJpZCI6Im5teGZqdDFsMTNvIiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6ImFbal0iLCJleHByIjoiYVtqICsgMV0ifSx7ImlkIjoibm14Zmp0MWwxM3AiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoiYVtqICsgMV0iLCJleHByIjoidCJ9XSwiZWxzZSI6W119XX1dfSx7ImlkIjoibm14Zmp0MWwxM3UiLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIwIiwiZW5kIjoibiAtIDEiLCJzdGVwIjoiMSIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxM3QiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6ImFbaV0iLCJuZXdsaW5lIjp0cnVlfV19XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"4\n5\n1\n4\n2","expected":"1\n2\n4\n5","hidden":false,"weight":1},{"inputs":"3\n9\n-1\n0","expected":"-1\n0\n9","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>array</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Zbir elemenata glavne dijagonale matrice</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Učitaj <em>n</em> i kvadratnu matricu celih brojeva dimenzije <em>n &times; n</em> (po redovima). Ispiši zbir elemenata na glavnoj dijagonali.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiRGlhZ1N1bSIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTN2IiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoibiwgaSwgaiwgcyIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMTN3IiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoibiJ9LHsiaWQiOiJubXhmanQxbDEzeCIsInR5cGUiOiJkZWNsYXJlIiwibmFtZSI6Im0iLCJ2YXJUeXBlIjoiSW50ZWdlciIsInNpemUiOiJuIiwic2l6ZTIiOiJuIn0seyJpZCI6Im5teGZqdDFsMTN5IiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6InMiLCJleHByIjoiMCJ9LHsiaWQiOiJubXhmanQxbDE0MiIsInR5cGUiOiJmb3IiLCJ2YXJpYWJsZSI6ImkiLCJzdGFydCI6IjAiLCJlbmQiOiJuIC0gMSIsInN0ZXAiOiIxIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDE0MCIsInR5cGUiOiJmb3IiLCJ2YXJpYWJsZSI6ImoiLCJzdGFydCI6IjAiLCJlbmQiOiJuIC0gMSIsInN0ZXAiOiIxIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDEzeiIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6Im1baSwgal0ifV19LHsiaWQiOiJubXhmanQxbDE0MSIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJzIiwiZXhwciI6InMgKyBtW2ksIGldIn1dfSx7ImlkIjoibm14Zmp0MWwxNDMiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6InMiLCJuZXdsaW5lIjp0cnVlfV19XX0=</solution>
+    <template></template>
+    <tests>[{"inputs":"2\n1\n2\n3\n4","expected":"5","hidden":false,"weight":1},{"inputs":"3\n2\n0\n0\n0\n5\n0\n0\n0\n8","expected":"15","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures>matrix</requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="category">
+    <category><text>$course$/top/Algoritmi Starter Pack/05 Funkcije i rekurzija</text></category>
+  </question>
+  <question type="algorithm">
+    <name><text>NZD funkcija (Euklidov algoritam)</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Napiši funkciju <code>Gcd(a, b)</code> koja vraća najveći zajednički delilac dva pozitivna cela broja, u Main učitaj <em>a</em> i <em>b</em> i ispiši <code>Gcd(a, b)</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiR2NkUHJvZyIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTQ0IiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoiYSwgYiIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMTQ1IiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoiYSJ9LHsiaWQiOiJubXhmanQxbDE0NiIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImIifSx7ImlkIjoibm14Zmp0MWwxNDciLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6IkdjZChhLCBiKSIsIm5ld2xpbmUiOnRydWV9XX0seyJuYW1lIjoiR2NkIiwicGFyYW1zIjpbeyJuYW1lIjoiYSIsInR5cGUiOiJJbnRlZ2VyIn0seyJuYW1lIjoiYiIsInR5cGUiOiJJbnRlZ2VyIn1dLCJyZXR1cm5UeXBlIjoiSW50ZWdlciIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxNDgiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJ0IiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwxNGMiLCJ0eXBlIjoid2hpbGUiLCJjb25kIjoiYiA8PiAwIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDE0OSIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJ0IiwiZXhwciI6ImEgbW9kIGIifSx7ImlkIjoibm14Zmp0MWwxNGEiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoiYSIsImV4cHIiOiJiIn0seyJpZCI6Im5teGZqdDFsMTRiIiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6ImIiLCJleHByIjoidCJ9XX0seyJpZCI6Im5teGZqdDFsMTRkIiwidHlwZSI6InJldHVybiIsImV4cHIiOiJhIn1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"48\n18","expected":"6","hidden":false,"weight":1},{"inputs":"17\n13","expected":"1","hidden":false,"weight":1},{"inputs":"100\n25","expected":"25","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Rekurzivni faktorijel</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Napiši rekurzivnu funkciju <code>Fact(n)</code> koja vraća <em>n!</em>, učitaj <em>n</em> i ispiši <code>Fact(n)</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiRmFjdFJlYyIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTRlIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoibiIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMTRmIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoibiJ9LHsiaWQiOiJubXhmanQxbDE0ZyIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiRmFjdChuKSIsIm5ld2xpbmUiOnRydWV9XX0seyJuYW1lIjoiRmFjdCIsInBhcmFtcyI6W3sibmFtZSI6Im4iLCJ0eXBlIjoiSW50ZWdlciJ9XSwicmV0dXJuVHlwZSI6IkludGVnZXIiLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTRqIiwidHlwZSI6ImlmIiwiY29uZCI6Im4gPD0gMSIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwxNGgiLCJ0eXBlIjoicmV0dXJuIiwiZXhwciI6IjEifV0sImVsc2UiOlt7ImlkIjoibm14Zmp0MWwxNGkiLCJ0eXBlIjoicmV0dXJuIiwiZXhwciI6Im4gKiBGYWN0KG4gLSAxKSJ9XX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"5","expected":"120","hidden":false,"weight":1},{"inputs":"0","expected":"1","hidden":false,"weight":1},{"inputs":"6","expected":"720","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Rekurzivni Fibonači</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Napiši rekurzivnu funkciju <code>Fib(n)</code> koja vraća <em>n</em>-ti Fibonačijev broj (<code>Fib(0)=0, Fib(1)=1</code>), učitaj <em>n</em> i ispiši <code>Fib(n)</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiRmliUmVjIiwiZnVuY3Rpb25zIjpbeyJuYW1lIjoiTWFpbiIsInBhcmFtcyI6W10sInJldHVyblR5cGUiOm51bGwsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxNGsiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJuIiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwxNGwiLCJ0eXBlIjoiaW5wdXQiLCJ0YXJnZXQiOiJuIn0seyJpZCI6Im5teGZqdDFsMTRtIiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJGaWIobikiLCJuZXdsaW5lIjp0cnVlfV19LHsibmFtZSI6IkZpYiIsInBhcmFtcyI6W3sibmFtZSI6Im4iLCJ0eXBlIjoiSW50ZWdlciJ9XSwicmV0dXJuVHlwZSI6IkludGVnZXIiLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTRwIiwidHlwZSI6ImlmIiwiY29uZCI6Im4gPD0gMSIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwxNG4iLCJ0eXBlIjoicmV0dXJuIiwiZXhwciI6Im4ifV0sImVsc2UiOlt7ImlkIjoibm14Zmp0MWwxNG8iLCJ0eXBlIjoicmV0dXJuIiwiZXhwciI6IkZpYihuIC0gMSkgKyBGaWIobiAtIDIpIn1dfV19XX0=</solution>
+    <template></template>
+    <tests>[{"inputs":"6","expected":"8","hidden":false,"weight":1},{"inputs":"0","expected":"0","hidden":false,"weight":1},{"inputs":"7","expected":"13","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Funkcija za stepenovanje</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Napiši funkciju <code>PowInt(base, exp)</code> koja vraća <em>base<sup>exp</sup></em> za nenegativan ceo broj <em>exp</em>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiUG93UHJvZyIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTRxIiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoiYSwgYiIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMTRyIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoiYSJ9LHsiaWQiOiJubXhmanQxbDE0cyIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6ImIifSx7ImlkIjoibm14Zmp0MWwxNHQiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6IlBvd0ludChhLCBiKSIsIm5ld2xpbmUiOnRydWV9XX0seyJuYW1lIjoiUG93SW50IiwicGFyYW1zIjpbeyJuYW1lIjoiYmFzZSIsInR5cGUiOiJJbnRlZ2VyIn0seyJuYW1lIjoiZXhwIiwidHlwZSI6IkludGVnZXIifV0sInJldHVyblR5cGUiOiJJbnRlZ2VyIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDE0dSIsInR5cGUiOiJkZWNsYXJlIiwibmFtZSI6InIsIGkiLCJ2YXJUeXBlIjoiSW50ZWdlciIsInNpemUiOiIiLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDE0diIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJyIiwiZXhwciI6IjEifSx7ImlkIjoibm14Zmp0MWwxNHgiLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIxIiwiZW5kIjoiZXhwIiwic3RlcCI6IjEiLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTR3IiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6InIiLCJleHByIjoiciAqIGJhc2UifV19LHsiaWQiOiJubXhmanQxbDE0eSIsInR5cGUiOiJyZXR1cm4iLCJleHByIjoiciJ9XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"2\n10","expected":"1024","hidden":false,"weight":1},{"inputs":"5\n0","expected":"1","hidden":false,"weight":1},{"inputs":"3\n4","expected":"81","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="category">
+    <category><text>$course$/top/Algoritmi Starter Pack/06 Parsons zadaci</text></category>
+  </question>
+  <question type="algorithm">
+    <name><text>Parsons: Znak broja</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Poređaj blokove tako da algoritam učita ceo broj i ispiše <code>Positive</code>, <code>Negative</code> ili <code>Zero</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiU2lnbiIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTR6IiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoieCIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMTUwIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoieCJ9LHsiaWQiOiJubXhmanQxbDE1NSIsInR5cGUiOiJpZiIsImNvbmQiOiJ4ID4gMCIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwxNTEiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6IlwiUG9zaXRpdmVcIiIsIm5ld2xpbmUiOnRydWV9XSwiZWxzZSI6W3siaWQiOiJubXhmanQxbDE1NCIsInR5cGUiOiJpZiIsImNvbmQiOiJ4IDwgMCIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwxNTIiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6IlwiTmVnYXRpdmVcIiIsIm5ld2xpbmUiOnRydWV9XSwiZWxzZSI6W3siaWQiOiJubXhmanQxbDE1MyIsInR5cGUiOiJvdXRwdXQiLCJleHByIjoiXCJaZXJvXCIiLCJuZXdsaW5lIjp0cnVlfV19XX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"5","expected":"Positive","hidden":false,"weight":1},{"inputs":"-2","expected":"Negative","hidden":false,"weight":1},{"inputs":"0","expected":"Zero","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>1</parsons>
+    <distractors>2</distractors>
+    <ordercheck>1</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Parsons: Zbir parnih brojeva do N</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Poređaj blokove tako da se učita <em>n</em> i ispiše zbir svih parnih brojeva od 1 do <em>n</em>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiU3VtRXZlbiIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTU2IiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoibiwgaSwgcyIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMTU3IiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoibiJ9LHsiaWQiOiJubXhmanQxbDE1OCIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJzIiwiZXhwciI6IjAifSx7ImlkIjoibm14Zmp0MWwxNWIiLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIxIiwiZW5kIjoibiIsInN0ZXAiOiIxIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDE1YSIsInR5cGUiOiJpZiIsImNvbmQiOiJpIG1vZCAyID0gMCIsInRoZW4iOlt7ImlkIjoibm14Zmp0MWwxNTkiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoicyIsImV4cHIiOiJzICsgaSJ9XSwiZWxzZSI6W119XX0seyJpZCI6Im5teGZqdDFsMTVjIiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJzIiwibmV3bGluZSI6dHJ1ZX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"6","expected":"12","hidden":false,"weight":1},{"inputs":"5","expected":"6","hidden":false,"weight":1},{"inputs":"10","expected":"30","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>1</parsons>
+    <distractors>2</distractors>
+    <ordercheck>1</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Parsons: Linearna pretraga niza</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Poređaj blokove da učitaju <em>n</em>, niz od <em>n</em> celih brojeva i traženi broj <em>x</em>, pa ispišu indeks broja <em>x</em> ili <code>-1</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiTGluU2VhcmNoIiwiZnVuY3Rpb25zIjpbeyJuYW1lIjoiTWFpbiIsInBhcmFtcyI6W10sInJldHVyblR5cGUiOm51bGwsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxNWQiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJuLCBpLCB4LCBwb3MiLCJ2YXJUeXBlIjoiSW50ZWdlciIsInNpemUiOiIiLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDE1ZSIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6Im4ifSx7ImlkIjoibm14Zmp0MWwxNWYiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJhIiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoibiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMTVoIiwidHlwZSI6ImZvciIsInZhcmlhYmxlIjoiaSIsInN0YXJ0IjoiMCIsImVuZCI6Im4gLSAxIiwic3RlcCI6IjEiLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTVnIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoiYVtpXSJ9XX0seyJpZCI6Im5teGZqdDFsMTVpIiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoieCJ9LHsiaWQiOiJubXhmanQxbDE1aiIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJwb3MiLCJleHByIjoiLTEifSx7ImlkIjoibm14Zmp0MWwxNW4iLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIwIiwiZW5kIjoibiAtIDEiLCJzdGVwIjoiMSIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxNW0iLCJ0eXBlIjoiaWYiLCJjb25kIjoiYVtpXSA9IHgiLCJ0aGVuIjpbeyJpZCI6Im5teGZqdDFsMTVrIiwidHlwZSI6ImFzc2lnbiIsInRhcmdldCI6InBvcyIsImV4cHIiOiJpIn0seyJpZCI6Im5teGZqdDFsMTVsIiwidHlwZSI6ImJyZWFrIn1dLCJlbHNlIjpbXX1dfSx7ImlkIjoibm14Zmp0MWwxNW8iLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6InBvcyIsIm5ld2xpbmUiOnRydWV9XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"4\n10\n20\n30\n40\n30","expected":"2","hidden":false,"weight":1},{"inputs":"3\n1\n2\n3\n9","expected":"-1","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>1</parsons>
+    <distractors>2</distractors>
+    <ordercheck>1</ordercheck>
+    <gaps>0</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="category">
+    <category><text>$course$/top/Algoritmi Starter Pack/07 Dopuni izraze</text></category>
+  </question>
+  <question type="algorithm">
+    <name><text>Dopuni izraze: Apsolutna vrednost</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Dopuni nedostajuće izraze tako da algoritam ispiše apsolutnu vrednost broja <em>x</em>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQWJzVmFsIiwiZnVuY3Rpb25zIjpbeyJuYW1lIjoiTWFpbiIsInBhcmFtcyI6W10sInJldHVyblR5cGUiOm51bGwsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxNXAiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJ4IiwidmFyVHlwZSI6IkludGVnZXIiLCJzaXplIjoiIiwic2l6ZTIiOiIifSx7ImlkIjoibm14Zmp0MWwxNXEiLCJ0eXBlIjoiaW5wdXQiLCJ0YXJnZXQiOiJ4In0seyJpZCI6Im5teGZqdDFsMTVzIiwidHlwZSI6ImlmIiwiY29uZCI6InggPCAwIiwidGhlbiI6W3siaWQiOiJubXhmanQxbDE1ciIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJ4IiwiZXhwciI6Ii14In1dLCJlbHNlIjpbXX0seyJpZCI6Im5teGZqdDFsMTV0IiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJ4IiwibmV3bGluZSI6dHJ1ZX1dfV19</solution>
+    <template></template>
+    <tests>[{"inputs":"-7","expected":"7","hidden":false,"weight":1},{"inputs":"4","expected":"4","hidden":false,"weight":1},{"inputs":"0","expected":"0","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>2</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Dopuni izraze: Prosek N brojeva</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Dopuni nedostajuće izraze za izračunavanje proseka <em>n</em> realnih brojeva.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQXZnTiIsImZ1bmN0aW9ucyI6W3sibmFtZSI6Ik1haW4iLCJwYXJhbXMiOltdLCJyZXR1cm5UeXBlIjpudWxsLCJib2R5IjpbeyJpZCI6Im5teGZqdDFsMTV1IiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoibiwgaSIsInZhclR5cGUiOiJJbnRlZ2VyIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMTV2IiwidHlwZSI6ImRlY2xhcmUiLCJuYW1lIjoieCwgcyIsInZhclR5cGUiOiJSZWFsIiwic2l6ZSI6IiIsInNpemUyIjoiIn0seyJpZCI6Im5teGZqdDFsMTV3IiwidHlwZSI6ImlucHV0IiwidGFyZ2V0IjoibiJ9LHsiaWQiOiJubXhmanQxbDE1eCIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJzIiwiZXhwciI6IjAifSx7ImlkIjoibm14Zmp0MWwxNjAiLCJ0eXBlIjoiZm9yIiwidmFyaWFibGUiOiJpIiwic3RhcnQiOiIxIiwiZW5kIjoibiIsInN0ZXAiOiIxIiwiYm9keSI6W3siaWQiOiJubXhmanQxbDE1eSIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6IngifSx7ImlkIjoibm14Zmp0MWwxNXoiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoicyIsImV4cHIiOiJzICsgeCJ9XX0seyJpZCI6Im5teGZqdDFsMTYxIiwidHlwZSI6Im91dHB1dCIsImV4cHIiOiJzIC8gbiIsIm5ld2xpbmUiOnRydWV9XX1dfQ==</solution>
+    <template></template>
+    <tests>[{"inputs":"3\n2\n4\n6","expected":"4","hidden":false,"weight":1},{"inputs":"2\n5\n10","expected":"7.5","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>3</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+  <question type="algorithm">
+    <name><text>Dopuni izraze: Prebrojavanje slova A u stringu</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Dopuni nedostajuće izraze za prebrojavanje koliko puta se <code>"A"</code> pojavljuje u stringu <em>s</em>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <solution>eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiQ291bnRBIiwiZnVuY3Rpb25zIjpbeyJuYW1lIjoiTWFpbiIsInBhcmFtcyI6W10sInJldHVyblR5cGUiOm51bGwsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxNjIiLCJ0eXBlIjoiZGVjbGFyZSIsIm5hbWUiOiJzIiwidmFyVHlwZSI6IlN0cmluZyIsInNpemUiOiIiLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDE2MyIsInR5cGUiOiJkZWNsYXJlIiwibmFtZSI6ImksIGMiLCJ2YXJUeXBlIjoiSW50ZWdlciIsInNpemUiOiIiLCJzaXplMiI6IiJ9LHsiaWQiOiJubXhmanQxbDE2NCIsInR5cGUiOiJpbnB1dCIsInRhcmdldCI6InMifSx7ImlkIjoibm14Zmp0MWwxNjUiLCJ0eXBlIjoiYXNzaWduIiwidGFyZ2V0IjoiYyIsImV4cHIiOiIwIn0seyJpZCI6Im5teGZqdDFsMTY4IiwidHlwZSI6ImZvciIsInZhcmlhYmxlIjoiaSIsInN0YXJ0IjoiMCIsImVuZCI6IkxlbihzKSAtIDEiLCJzdGVwIjoiMSIsImJvZHkiOlt7ImlkIjoibm14Zmp0MWwxNjciLCJ0eXBlIjoiaWYiLCJjb25kIjoiQ2hhcihzLCBpKSA9IFwiQVwiIiwidGhlbiI6W3siaWQiOiJubXhmanQxbDE2NiIsInR5cGUiOiJhc3NpZ24iLCJ0YXJnZXQiOiJjIiwiZXhwciI6ImMgKyAxIn1dLCJlbHNlIjpbXX1dfSx7ImlkIjoibm14Zmp0MWwxNjkiLCJ0eXBlIjoib3V0cHV0IiwiZXhwciI6ImMiLCJuZXdsaW5lIjp0cnVlfV19XX0=</solution>
+    <template></template>
+    <tests>[{"inputs":"BANANA","expected":"3","hidden":false,"weight":1},{"inputs":"HELLO","expected":"0","hidden":true,"weight":1}]</tests>
+    <allornothing>0</allornothing>
+    <afterinput>0</afterinput>
+    <numbers>0</numbers>
+    <ignorecase>0</ignorecase>
+    <ignorespaces>1</ignorespaces>
+    <tolerance>0.001</tolerance>
+    <requirestructures></requirestructures>
+    <hidetools>0</hidetools>
+    <parsons>0</parsons>
+    <distractors>0</distractors>
+    <ordercheck>0</ordercheck>
+    <gaps>3</gaps>
+    <strictinit>0</strictinit>
+    <aihints>0</aihints>
+  </question>
+</quiz>
