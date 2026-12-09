@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.28.0 – 2026-12-09 (stable)
+
+- **Switch / Case:** supported in the PHP interpreter, Parsons problems, Fill the gaps and analysis, with JS and PHP parity fixtures.
+- **Export to CodeLab:** a question can be exported as CodeLab XML.
+- **Starter Pack:** English and Serbian Moodle XML banks with 30 questions in docs/starter-pack.
+- Requires tiny_algorithm 2.33.0 (2026120900).
+
 ## 2.27.0 – 2026-11-25 (stable)
 
 - **Typed expected output:** a test can have an expected output the teacher types (Type the expected output in the

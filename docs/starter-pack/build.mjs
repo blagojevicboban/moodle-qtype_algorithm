@@ -1,6 +1,26 @@
-// Builds the Algorithm Starter Pack Moodle XML question banks (English and Serbian) and verifies every solution
-// against its test cases using the interpreter.
-// Usage: node --import ../../../moodle-tiny_algorithm/tests/register.mjs build.mjs
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Builds the Algorithm Starter Pack Moodle XML question banks (English and Serbian) and verifies every solution
+ * against its test cases using the interpreter.
+ * Usage: node --import ../../../moodle-tiny_algorithm/tests/register.mjs build.mjs
+ *
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 import {writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
