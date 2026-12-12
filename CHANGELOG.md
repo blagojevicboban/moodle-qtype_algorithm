@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.29.1 – 2026-12-13 (stable)
+
+- **Translations:** the prediction question and CodeLab export strings are translated into the 12 other languages (bs, cs, de, es, fr, hr, it, mk, pl, pt, sk, sl).
+
 ## 2.29.0 – 2026-12-12 (stable)
 
 - **Prediction questions:** a new kind of question. The teacher marks a block of the solution and a variable (and which time the block runs); students see the algorithm with that block marked and type the value the variable has just before it runs. Graded automatically from the solution (numbers as numbers within the tolerance, text without quotes). The algorithm cannot be run during the attempt, only in the review.
