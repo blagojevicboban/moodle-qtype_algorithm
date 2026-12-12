@@ -112,6 +112,15 @@ class interpreter {
     /** @var array arguments of the outermost call */
     protected array $topargs = [];
 
+    /** @var array|null a prediction question's probe: id of the block, name of the variable, which time (0 for the last) */
+    protected ?array $probe = null;
+
+    /** @var int how many times the probe block has run */
+    protected int $probehits = 0;
+
+    /** @var string|null the value the probe read, as text */
+    protected ?string $probevalue = null;
+
     /**
      * Prepare a run.
      *
@@ -178,6 +187,52 @@ class interpreter {
         $main = $this->funcs['main'] ?? $functions[0];
         $this->call_function($main, []);
         return $this->output;
+    }
+
+    /**
+     * The value of a variable just before a block runs (the n-th time it runs, or the last time when n is 0): what a
+     * prediction question asks. The run stops as soon as the value is read.
+     *
+     * @param callable $input function (string $name, string $type): string giving the next input
+     * @param string $id id of the block
+     * @param string $name name of the variable
+     * @param int $nth which time the block runs, 0 for the last time
+     * @return string|null the value as text, null when the block did not run that often or the variable is not there
+     * @throws algorithm_error when the algorithm stops with an error before the value is read
+     */
+    public function value_before(callable $input, string $id, string $name, int $nth): ?string {
+        $this->probe = ['id' => $id, 'name' => $name, 'nth' => max(0, $nth)];
+        $this->probehits = 0;
+        $this->probevalue = null;
+        try {
+            $this->run($input);
+        } catch (probe_done $e) {
+            return $this->probevalue;
+        }
+        return $this->probevalue;
+    }
+
+    /**
+     * Read the probe's variable when its block is about to run.
+     *
+     * @param array $env variables of the function call
+     * @throws probe_done when the value asked for has been read
+     */
+    protected function probe_hit(array $env): void {
+        $this->probehits++;
+        $nth = $this->probe['nth'];
+        if ($nth > 0 && $this->probehits !== $nth) {
+            return;
+        }
+        $v = $env[strtolower($this->probe['name'])] ?? null;
+        if ($v === null) {
+            $this->probevalue = null;
+        } else {
+            $this->probevalue = $v->value === null ? '' : self::show($v->value);
+        }
+        if ($nth > 0) {
+            throw new probe_done();
+        }
     }
 
     /**
@@ -1008,6 +1063,9 @@ class interpreter {
         $this->tick();
         if (!is_array($b)) {
             return null;
+        }
+        if ($this->probe !== null && ($b['id'] ?? null) === $this->probe['id']) {
+            $this->probe_hit($env);
         }
         switch ($b['type'] ?? '') {
             case 'declare':

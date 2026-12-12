@@ -162,5 +162,23 @@ function xmldb_qtype_algorithm_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026112600, 'qtype', 'algorithm');
     }
+
+    if ($oldversion < 2026121200) {
+        // Prediction questions of 2.29.
+        $table = new xmldb_table('qtype_algorithm_options');
+        $fields = [
+            new xmldb_field('predict', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'strictinit'),
+            new xmldb_field('predictblock', XMLDB_TYPE_CHAR, '64', null, null, null, null, 'predict'),
+            new xmldb_field('predictvar', XMLDB_TYPE_CHAR, '100', null, null, null, null, 'predictblock'),
+            new xmldb_field('predictnth', XMLDB_TYPE_INTEGER, '5', null, XMLDB_NOTNULL, null, '1', 'predictvar'),
+            new xmldb_field('predictinputs', XMLDB_TYPE_TEXT, null, null, null, null, null, 'predictnth'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026121200, 'qtype', 'algorithm');
+    }
     return true;
 }

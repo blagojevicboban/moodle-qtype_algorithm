@@ -50,7 +50,8 @@ class qtype_algorithm extends question_type {
     public function extra_question_fields() {
         return ['qtype_algorithm_options', 'solution', 'template', 'tests', 'afterinput', 'numbers', 'structures', 'showtests',
             'grademethod', 'ignorecase', 'ignorespaces', 'tolerance', 'hidetools', 'parsons', 'distractors', 'stepfactor',
-            'maxgrowth', 'maxblocks', 'efficiencypenalty', 'aihints', 'gaps', 'ordercheck', 'strictinit'];
+            'maxgrowth', 'maxblocks', 'efficiencypenalty', 'aihints', 'gaps', 'ordercheck', 'strictinit',
+            'predict', 'predictblock', 'predictvar', 'predictnth', 'predictinputs'];
     }
 
     /**
@@ -201,7 +202,7 @@ class qtype_algorithm extends question_type {
             explode(',', (string) ($question->structures ?? ''))
         ));
         $flags = ['afterinput', 'numbers', 'grademethod', 'ignorecase', 'ignorespaces', 'hidetools', 'parsons', 'aihints',
-            'ordercheck', 'strictinit'];
+            'ordercheck', 'strictinit', 'predict'];
         foreach ($flags as $field) {
             $question->$field = (int) !empty($question->$field);
         }
@@ -209,19 +210,32 @@ class qtype_algorithm extends question_type {
         $question->distractors = max(0, min($most, (int) ($question->distractors ?? 0)));
         // A question is a Parsons problem or a fill-the-gaps problem, not both.
         $question->gaps = $question->parsons ? 0 : max(0, min(\qtype_algorithm\local\gaps::MAX_GAPS, (int) ($question->gaps ?? 0)));
+        if ($question->predict) {
+            // A prediction question has no Parsons blocks, gaps or tests; the run is described by the fields below.
+            $question->parsons = 0;
+            $question->gaps = 0;
+            $question->ordercheck = 0;
+            $question->tests = '';
+        }
+        $question->predictblock = substr(trim((string) ($question->predictblock ?? '')), 0, 64);
+        $question->predictvar = substr(trim((string) ($question->predictvar ?? '')), 0, 100);
+        $question->predictnth = max(0, min(99999, (int) ($question->predictnth ?? 1)));
+        $question->predictinputs = (string) ($question->predictinputs ?? '');
         $question->tolerance = max(0.0, (float) ($question->tolerance ?? 0));
         $question->stepfactor = max(0.0, round((float) ($question->stepfactor ?? 0), 2));
         $question->maxgrowth = in_array($question->maxgrowth ?? '', growth::LIMITS, true) ? $question->maxgrowth : '';
         $question->maxblocks = max(0, (int) ($question->maxblocks ?? 0));
         $question->efficiencypenalty = max(0, min(100, (int) ($question->efficiencypenalty ?? 50)));
         $question->showtests = (int) ($question->showtests ?? 1);
-        $computed = self::compute_tests(
-            $question->solution,
-            $question->tests ?? '',
-            self::check_options($question),
-            !empty($question->strictinit)
-        );
-        $question->tests = $computed['tests'] ? json_encode($computed['tests'], JSON_UNESCAPED_UNICODE) : '';
+        if (!$question->predict) {
+            $computed = self::compute_tests(
+                $question->solution,
+                $question->tests ?? '',
+                self::check_options($question),
+                !empty($question->strictinit)
+            );
+            $question->tests = $computed['tests'] ? json_encode($computed['tests'], JSON_UNESCAPED_UNICODE) : '';
+        }
         $result = parent::save_question_options($question);
         $this->save_hints($question);
         return $result;
@@ -243,7 +257,7 @@ class qtype_algorithm extends question_type {
             'showtests' => 1, 'grademethod' => 0, 'ignorecase' => 0, 'ignorespaces' => 0, 'tolerance' => 0, 'hidetools' => 0,
             'parsons' => 0, 'distractors' => 0, 'stepfactor' => 0, 'maxgrowth' => '', 'maxblocks' => 0, 'efficiencypenalty' => 50,
             'aihints' => 0, 'gaps' => 0, 'ordercheck' => 0,
-            'strictinit' => 0];
+            'strictinit' => 0, 'predict' => 0, 'predictblock' => '', 'predictvar' => '', 'predictnth' => 1, 'predictinputs' => ''];
         foreach ($defaults as $field => $default) {
             $question->options->$field = $record && isset($record->$field) ? $record->$field : $default;
         }
@@ -284,6 +298,16 @@ class qtype_algorithm extends question_type {
         $question->maxblocks = max(0, (int) ($o->maxblocks ?? 0));
         $question->efficiencypenalty = (int) ($o->efficiencypenalty ?? 50);
         $question->aihints = !empty($o->aihints);
+        $question->predict = !empty($o->predict);
+        $question->predictblock = (string) ($o->predictblock ?? '');
+        $question->predictvar = (string) ($o->predictvar ?? '');
+        $question->predictnth = max(0, (int) ($o->predictnth ?? 1));
+        $question->predictinputs = (string) ($o->predictinputs ?? '');
+        if ($question->predict) {
+            $question->parsons = false;
+            $question->gaps = 0;
+            $question->ordercheck = false;
+        }
     }
 
     /**
@@ -324,7 +348,7 @@ class qtype_algorithm extends question_type {
         $defaults = ['showtests' => 1, 'ignorecase' => 0, 'ignorespaces' => 0, 'tolerance' => 0, 'hidetools' => 0,
             'parsons' => 0, 'distractors' => 0, 'stepfactor' => 0, 'maxgrowth' => '', 'maxblocks' => 0, 'efficiencypenalty' => 50,
             'aihints' => 0, 'gaps' => 0, 'ordercheck' => 0,
-            'strictinit' => 0];
+            'strictinit' => 0, 'predict' => 0, 'predictblock' => '', 'predictvar' => '', 'predictnth' => 1, 'predictinputs' => ''];
         foreach ($fields as $field) {
             $qo->$field = $format->getpath($data, ['#', $field, 0, '#'], $defaults[$field] ?? '');
         }

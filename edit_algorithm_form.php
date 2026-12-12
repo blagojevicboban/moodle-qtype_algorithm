@@ -145,6 +145,38 @@ class qtype_algorithm_edit_form extends question_edit_form {
         $mform->addHelpButton('gaps', 'gaps', 'qtype_algorithm');
         $mform->hideIf('gaps', 'parsons', 'checked');
 
+        // A prediction question: students type the value a variable has before a block runs.
+        $mform->addElement(
+            'advcheckbox',
+            'predict',
+            get_string('predict', 'qtype_algorithm'),
+            get_string('predict_desc', 'qtype_algorithm')
+        );
+        $mform->addHelpButton('predict', 'predict', 'qtype_algorithm');
+        $mform->addElement(
+            'static',
+            'predictblockarea',
+            get_string('predictblock', 'qtype_algorithm'),
+            html_writer::div('', '', ['id' => 'qtype_algorithm_predictblock'])
+        );
+        $mform->addElement('hidden', 'predictblock', '');
+        $mform->setType('predictblock', PARAM_RAW);
+        $mform->addElement('text', 'predictvar', get_string('predictvar', 'qtype_algorithm'), ['size' => 20]);
+        $mform->setType('predictvar', PARAM_RAW_TRIMMED);
+        $mform->addElement('text', 'predictnth', get_string('predictnth', 'qtype_algorithm'), ['size' => 6]);
+        $mform->setType('predictnth', PARAM_INT);
+        $mform->setDefault('predictnth', 1);
+        $mform->addHelpButton('predictnth', 'predictnth', 'qtype_algorithm');
+        $mform->addElement('textarea', 'predictinputs', get_string('predictinputs', 'qtype_algorithm'), [
+            'rows' => 3, 'cols' => 30,
+        ]);
+        $mform->setType('predictinputs', PARAM_RAW);
+        foreach (['predictblockarea', 'predictvar', 'predictnth', 'predictinputs'] as $name) {
+            $mform->hideIf($name, 'predict', 'notchecked');
+        }
+        $mform->addElement('static', 'predictanswer', get_string('predictanswer', 'qtype_algorithm'), '');
+        $mform->hideIf('predictanswer', 'predict', 'notchecked');
+
         // Efficiency: steps compared with the solution, growth, blocks.
         $mform->addElement('header', 'efficiencyheader', get_string('efficiency', 'qtype_algorithm'));
         $mform->addElement('text', 'stepfactor', get_string('stepfactor', 'qtype_algorithm'), ['size' => 6]);
@@ -209,6 +241,11 @@ class qtype_algorithm_edit_form extends question_edit_form {
             $question->gaps = $o->gaps ?? 0;
             $question->ordercheck = $o->ordercheck ?? 0;
             $question->strictinit = $o->strictinit ?? 0;
+            $question->predict = $o->predict ?? 0;
+            $question->predictblock = $o->predictblock ?? '';
+            $question->predictvar = $o->predictvar ?? '';
+            $question->predictnth = (int) ($o->predictnth ?? 1);
+            $question->predictinputs = $o->predictinputs ?? '';
             $question->stepfactor = (float) ($o->stepfactor ?? 0);
             $question->maxgrowth = (string) ($o->maxgrowth ?? '');
             $question->maxblocks = (int) ($o->maxblocks ?? 0);
@@ -259,6 +296,27 @@ class qtype_algorithm_edit_form extends question_edit_form {
             if ($blocks > (int) $data['maxblocks']) {
                 $errors['maxblocks'] = get_string('solutionblocks', 'qtype_algorithm', $blocks);
             }
+        }
+        if (!empty($data['predict'])) {
+            if (!$solution) {
+                $errors['solutionarea'] = get_string('nosolution', 'qtype_algorithm');
+            } else if (trim((string) ($data['predictvar'] ?? '')) === '') {
+                $errors['predictvar'] = get_string('predictneedvar', 'qtype_algorithm');
+            } else {
+                $found = \qtype_algorithm\local\tester::value_before(
+                    $solution,
+                    (string) ($data['predictinputs'] ?? ''),
+                    (string) ($data['predictblock'] ?? ''),
+                    trim($data['predictvar']),
+                    (int) ($data['predictnth'] ?? 1)
+                );
+                if ($found['error'] !== null) {
+                    $errors['predictvar'] = get_string('predictsolutionfails', 'qtype_algorithm', $found['error']);
+                } else if ($found['value'] === null) {
+                    $errors['predictvar'] = get_string('predictnovalue', 'qtype_algorithm');
+                }
+            }
+            return $errors;
         }
         $tests = json_decode((string) ($data['tests'] ?? ''), true);
         if (!is_array($tests) || !$tests) {

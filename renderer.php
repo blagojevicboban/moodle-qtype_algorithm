@@ -46,6 +46,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
         $containerid = $inputname . '_algorithm';
 
         $result = html_writer::tag('div', $question->format_questiontext($qa), ['class' => 'qtext']);
+        if ($question->predict) {
+            return $result . $this->prediction($qa, $options, $answer);
+        }
         // The editor is the answer field: a group with a legend for screen readers, described by the rules.
         $rulesid = $inputname . '_rules';
         $legend = get_string('answerlegend', 'qtype_algorithm');
@@ -100,6 +103,45 @@ class qtype_algorithm_renderer extends qtype_renderer {
                     ? ['usageid' => (int) $qa->get_usage_id(), 'slot' => (int) $qa->get_slot()] : null],
         ]);
         return $result;
+    }
+
+    /**
+     * A prediction question: the diagram with the asked block marked and the field for the value.
+     *
+     * @param question_attempt $qa the attempt
+     * @param question_display_options $options display options
+     * @param string $answer the value typed so far
+     * @return string HTML
+     */
+    protected function prediction(question_attempt $qa, question_display_options $options, string $answer): string {
+        $question = $qa->get_question();
+        $inputname = $qa->get_qt_field_name('answer');
+        $containerid = $inputname . '_algorithm';
+        $label = get_string($question->predictnth === 0 ? 'predictpromptlast' : 'predictprompt', 'qtype_algorithm', (object) [
+            'var' => s($question->predictvar), 'nth' => $question->predictnth,
+        ]);
+        $attrs = ['type' => 'text', 'name' => $inputname, 'id' => $inputname, 'value' => $answer, 'size' => 24,
+            'class' => 'form-control d-inline-block w-auto', 'maxlength' => qtype_algorithm_question::MAX_PREDICT_LENGTH,
+            'autocomplete' => 'off'];
+        if ($options->readonly) {
+            $attrs['readonly'] = 'readonly';
+        }
+        $html = html_writer::tag('div', '', ['id' => $containerid, 'class' => 'qtype_algorithm_container']);
+        $html .= html_writer::tag('label', $label, ['for' => $inputname, 'class' => 'mt-2 d-block']);
+        $html .= html_writer::empty_tag('input', $attrs);
+        if ($qa->get_state() == question_state::$invalid) {
+            $html .= html_writer::nonempty_tag(
+                'div',
+                $question->get_validation_error(['answer' => $answer]),
+                ['class' => 'validationerror']
+            );
+        }
+        $this->page->requires->js_call_amd('qtype_algorithm/attempt', 'initPredict', [
+            $containerid, (bool) $options->readonly, current_language(), $question->solution, $question->predictblock,
+            $question->code_config($this->page->context),
+        ]);
+        return html_writer::tag('fieldset', html_writer::tag('legend', get_string('answerlegend', 'qtype_algorithm'), [
+            'class' => 'sr-only visually-hidden']) . $html, ['class' => 'qtype_algorithm_answer']);
     }
 
     /**
@@ -253,6 +295,10 @@ class qtype_algorithm_renderer extends qtype_renderer {
      */
     public function correct_response(question_attempt $qa) {
         $question = $qa->get_question();
+        if ($question->predict) {
+            $value = $question->predict_value()['value'];
+            return $value === null ? '' : get_string('predictcorrect', 'qtype_algorithm', s($value));
+        }
         if (!$question->get_correct_response()) {
             return '';
         }

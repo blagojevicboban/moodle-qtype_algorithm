@@ -140,6 +140,66 @@ class tester {
     }
 
     /**
+     * The value of a variable just before a block runs (a prediction question).
+     *
+     * @param array $program algorithm model
+     * @param string|null $inputs one value per line
+     * @param string $id id of the block
+     * @param string $name name of the variable
+     * @param int $nth the time the block runs (0 for the last time)
+     * @return array ['value' => text or null, 'error' => message or null]
+     */
+    public static function value_before(array $program, ?string $inputs, string $id, string $name, int $nth): array {
+        $queue = self::parse_inputs($inputs);
+        $run = new interpreter($program, self::MAX_STEPS, interpreter::RANDOM_SEED);
+        $value = null;
+        $error = null;
+        try {
+            $value = $run->value_before(function () use (&$queue) {
+                if (!$queue) {
+                    throw new algorithm_error(self::NOINPUT);
+                }
+                return array_shift($queue);
+            }, $id, $name, $nth);
+        } catch (algorithm_error $e) {
+            $error = $e->localized();
+        } catch (\Throwable $e) {
+            $error = $e->getMessage();
+        }
+        return ['value' => $value, 'error' => $error];
+    }
+
+    /**
+     * Is a predicted value the right one? Numbers are compared as numbers (within the tolerance), text without the
+     * quotes around it, arrays without the spaces between the elements.
+     *
+     * @param string $expected the value the algorithm has
+     * @param string $answer the student's value
+     * @param array $check 'ignorecase', 'tolerance'
+     * @return bool
+     */
+    public static function same_value(string $expected, string $answer, array $check = []): bool {
+        $prep = function (string $text): string {
+            $text = trim($text);
+            if (strlen($text) >= 2 && $text[0] === '"' && substr($text, -1) === '"') {
+                $text = substr($text, 1, -1);
+            }
+            return str_starts_with($text, '[') ? preg_replace('/\s+/', '', $text) : $text;
+        };
+        $a = $prep($expected);
+        $b = $prep($answer);
+        if ($b === '') {
+            return false;
+        }
+        $number = '/^-?\d+(?:\.\d+)?$/';
+        if (preg_match($number, $a) && preg_match($number, $b)) {
+            $tolerance = max(0.0, (float) ($check['tolerance'] ?? 0));
+            return abs((float) $a - (float) $b) <= max($tolerance, 1e-9);
+        }
+        return empty($check['ignorecase']) ? $a === $b : mb_strtolower($a, 'UTF-8') === mb_strtolower($b, 'UTF-8');
+    }
+
+    /**
      * The part of the output that is compared.
      *
      * @param array $result result of run_program

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="question/type/algorithm/db" VERSION="20261111" COMMENT="XMLDB file for Moodle question/type/algorithm"
+<XMLDB PATH="question/type/algorithm/db" VERSION="20261212" COMMENT="XMLDB file for Moodle question/type/algorithm"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
 >
@@ -30,6 +30,11 @@
         <FIELD NAME="gaps" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Number of emptied expressions of a fill-the-gaps problem, 0 for none."/>
         <FIELD NAME="ordercheck" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 when students of a Parsons problem may check the order of their blocks."/>
         <FIELD NAME="strictinit" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 when a variable must get a value before it is read (strict initialization)."/>
+        <FIELD NAME="predict" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 for a prediction question: students type a value of the solution instead of drawing."/>
+        <FIELD NAME="predictblock" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Id of the block before which the asked value is read."/>
+        <FIELD NAME="predictvar" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="Name of the variable whose value is asked."/>
+        <FIELD NAME="predictnth" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="The time the block runs when the value is read, 0 for the last time."/>
+        <FIELD NAME="predictinputs" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Input values of the run, one per line."/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

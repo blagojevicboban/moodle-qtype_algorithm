@@ -103,6 +103,27 @@ class qtype_algorithm_question extends question_graded_automatically {
     /** @var bool students may ask the AI of the site for hints about errors and failed tests */
     public $aihints = false;
 
+    /** @var bool a prediction question: the student types a value of the algorithm instead of drawing */
+    public $predict = false;
+
+    /** @var string id of the block before which the value is read */
+    public $predictblock = '';
+
+    /** @var string name of the variable whose value is asked for */
+    public $predictvar = '';
+
+    /** @var int the time the block runs (0 for the last time) */
+    public $predictnth = 1;
+
+    /** @var string input values of the run, one per line */
+    public $predictinputs = '';
+
+    /** Longest value a student may type in a prediction question. */
+    const MAX_PREDICT_LENGTH = 200;
+
+    /** @var array|null the value of a prediction question, computed once: value and error */
+    protected $predicted = null;
+
     /** @var array efficiency problems by response */
     protected $efficiencycache = [];
 
@@ -197,7 +218,7 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return bool
      */
     public function has_tests(): bool {
-        return $this->tests && self::decode_answer($this->solution) !== null;
+        return !$this->predict && $this->tests && self::decode_answer($this->solution) !== null;
     }
 
     /**
@@ -208,7 +229,7 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return question_behaviour
      */
     public function make_behaviour(question_attempt $qa, $preferredbehaviour) {
-        if (!$this->has_tests()) {
+        if (!$this->predict && !$this->has_tests()) {
             return question_engine::make_behaviour('manualgraded', $qa, $preferredbehaviour);
         }
         return parent::make_behaviour($qa, $preferredbehaviour);
@@ -382,6 +403,10 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return array [fraction, state]
      */
     public function grade_response(array $response) {
+        if ($this->predict) {
+            $right = $this->predict_right((string) ($response['answer'] ?? ''));
+            return [$right ? 1 : 0, question_state::graded_state_for_fraction($right ? 1 : 0)];
+        }
         $results = $this->test_results($response);
         $passed = 0;
         $weight = 0.0;
@@ -535,6 +560,10 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return string|null
      */
     public function summarise_response(array $response) {
+        if ($this->predict) {
+            $answer = trim((string) ($response['answer'] ?? ''));
+            return $answer === '' ? null : $answer;
+        }
         $model = $this->decode_response($response);
         if (!$model) {
             return null;
@@ -552,7 +581,7 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return array
      */
     public function un_summarise_response(string $summary) {
-        return [];
+        return $this->predict && $summary !== '' ? ['answer' => $summary] : [];
     }
 
     /**
@@ -561,6 +590,10 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return array|null
      */
     public function get_correct_response() {
+        if ($this->predict) {
+            $value = $this->predict_value()['value'];
+            return $value === null ? null : ['answer' => $value];
+        }
         return self::decode_answer($this->solution) ? ['answer' => $this->solution] : null;
     }
 
@@ -571,6 +604,9 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return bool
      */
     public function is_complete_response(array $response) {
+        if ($this->predict) {
+            return trim((string) ($response['answer'] ?? '')) !== '' && !$this->is_too_large($response);
+        }
         return $this->blocks_in_response($response) > 0 && !$this->is_too_large($response);
     }
 
@@ -581,6 +617,9 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return bool
      */
     public function is_too_large(array $response): bool {
+        if ($this->predict) {
+            return mb_strlen((string) ($response['answer'] ?? '')) > self::MAX_PREDICT_LENGTH;
+        }
         return strlen((string) ($response['answer'] ?? '')) > self::MAX_ANSWER_LENGTH ||
             $this->blocks_in_response($response) > self::MAX_BLOCKS;
     }
@@ -602,10 +641,44 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return string
      */
     public function get_validation_error(array $response) {
+        if ($this->predict) {
+            return $this->is_too_large($response) ? get_string('predicttoolong', 'qtype_algorithm', self::MAX_PREDICT_LENGTH)
+                : ($this->is_complete_response($response) ? '' : get_string('pleasepredict', 'qtype_algorithm'));
+        }
         if ($this->is_too_large($response)) {
             return get_string('toolarge', 'qtype_algorithm', self::MAX_BLOCKS);
         }
         return $this->is_complete_response($response) ? '' : get_string('pleasedrawalgorithm', 'qtype_algorithm');
+    }
+
+    /**
+     * The value the solution has before the asked block runs, with the error that stopped the run (if any).
+     *
+     * @return array ['value' => text or null, 'error' => message or null]
+     */
+    public function predict_value(): array {
+        if ($this->predicted === null) {
+            $model = self::decode_answer($this->solution);
+            $this->predicted = $model ? \qtype_algorithm\local\tester::value_before(
+                $model,
+                $this->predictinputs,
+                $this->predictblock,
+                $this->predictvar,
+                $this->predictnth
+            ) : ['value' => null, 'error' => null];
+        }
+        return $this->predicted;
+    }
+
+    /**
+     * Is the typed value the one the solution has?
+     *
+     * @param string $answer the student's value
+     * @return bool
+     */
+    public function predict_right(string $answer): bool {
+        $value = $this->predict_value()['value'];
+        return $value !== null && \qtype_algorithm\local\tester::same_value($value, $answer, $this->check_options());
     }
 
     /**

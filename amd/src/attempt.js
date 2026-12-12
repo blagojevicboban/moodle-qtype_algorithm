@@ -28,6 +28,7 @@ import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
 import {openClassView} from 'tiny_algorithm/classview';
 import {showToast} from 'tiny_algorithm/dialog';
+import {renderProgram} from 'tiny_algorithm/render';
 import {t} from 'tiny_algorithm/strings';
 import Ajax from 'core/ajax';
 
@@ -220,5 +221,45 @@ export const showSolution = async(containerId, solution, lang, codeConfig = {}) 
     const program = decode(solution);
     if (container && program) {
         new AlgorithmRunner(container, program, {lang, codeConfig});
+    }
+};
+
+/**
+ * A prediction question: the algorithm with the asked block marked; after the attempt it can be run.
+ *
+ * @param {string} containerId id of the element that receives the diagram
+ * @param {boolean} readonly true when the response can no longer be changed (the algorithm can be run)
+ * @param {string} lang language code
+ * @param {string} solution the algorithm (base64 encoded JSON)
+ * @param {string} blockId id of the block before which the value is read
+ * @param {Object} [codeConfig] code languages of the site, the course and the question
+ */
+export const initPredict = async(containerId, readonly, lang, solution, blockId, codeConfig = {}) => {
+    await loadStrings();
+    const container = document.getElementById(containerId);
+    const program = decode(solution);
+    if (!container || !program) {
+        return;
+    }
+    if (readonly) {
+        // The attempt is over: the algorithm can be run to see the value.
+        const viewer = new AlgorithmRunner(container, program, {lang, codeConfig});
+        viewer.showBlock(blockId, false);
+        return;
+    }
+    // During the attempt only the picture: running it would give the answer away.
+    const wrap = document.createElement('div');
+    wrap.className = 'tiny_algorithm-view-svg';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', t('diagram'));
+    wrap.innerHTML = renderProgram(program);
+    container.append(wrap);
+    wrap.querySelectorAll('title').forEach((n) => n.remove());
+    const mark = wrap.querySelector(`[data-id="${CSS.escape(blockId)}"]`);
+    if (mark) {
+        mark.querySelectorAll('rect, polygon, path, ellipse').forEach((n) => {
+            n.setAttribute('stroke', '#d9480f');
+            n.setAttribute('stroke-width', '4');
+        });
     }
 };

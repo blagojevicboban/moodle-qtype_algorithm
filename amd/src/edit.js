@@ -29,6 +29,7 @@ import {languageLabels} from 'tiny_algorithm/codegen';
 import {getString} from 'core/str';
 import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
+import {listBlocks, valueBefore} from 'tiny_algorithm/predict';
 
 /**
  * Algorithm stored in a hidden field, or null.
@@ -60,6 +61,67 @@ const loadTests = (input) => {
 };
 
 /**
+ * The choice of the block of a prediction question and the value the solution has there.
+ *
+ * @param {Object} solution the editor of the solution
+ * @param {string} noValue text shown when the solution has no value there
+ * @returns {{refresh: Function}} refresh when the solution or a field changed
+ */
+const setupPredict = (solution, noValue) => {
+    const field = (name) => document.querySelector(`[name="${name}"]`);
+    const blockInput = field('predictblock');
+    const host = document.getElementById('qtype_algorithm_predictblock');
+    const answer = document.querySelector('#fitem_id_predictanswer .form-control-static');
+    if (!blockInput || !host) {
+        return {refresh: () => null};
+    }
+    const select = document.createElement('select');
+    select.className = 'form-control w-auto mw-100';
+    select.setAttribute('aria-labelledby', 'fitem_id_predictblockarea');
+    host.append(select);
+    const update = () => {
+        const wanted = field('predictvar');
+        const nth = field('predictnth');
+        const inputs = field('predictinputs');
+        if (!answer || !wanted) {
+            return;
+        }
+        const found = valueBefore(solution.getProgram(), inputs ? inputs.value : '', blockInput.value, wanted.value.trim(),
+            nth ? Math.max(0, Number(nth.value) || 0) : 1);
+        answer.textContent = found.value !== null ? found.value : noValue;
+    };
+    const refresh = () => {
+        const list = listBlocks(solution.getProgram());
+        select.textContent = '';
+        list.forEach((b, i) => {
+            const opt = document.createElement('option');
+            opt.value = b.id;
+            opt.textContent = `${i + 1}. ${'\u00a0\u00a0'.repeat(b.depth)}${b.label}`;
+            select.append(opt);
+        });
+        if (list.some((b) => b.id === blockInput.value)) {
+            select.value = blockInput.value;
+        } else if (list.length) {
+            select.value = list[list.length - 1].id;
+        }
+        blockInput.value = select.value;
+        update();
+    };
+    select.addEventListener('change', () => {
+        blockInput.value = select.value;
+        update();
+    });
+    ['predictvar', 'predictnth', 'predictinputs'].forEach((name) => {
+        const input = field(name);
+        if (input) {
+            input.addEventListener('input', update);
+        }
+    });
+    refresh();
+    return {refresh};
+};
+
+/**
  * Set up the form.
  *
  * @param {string} lang language code
@@ -83,12 +145,19 @@ export const init = async(lang, codeConfig = {}) => {
     }
 
     let solution = null;
+    let predict = null;
+    let predictTimer = null;
     workspace(solutionHost, lang, () => solution.zoom.autoFit());
     solution = new AlgorithmEditor(solutionHost, {program: load(solutionInput), lang, chooseLanguage: true, codeConfig,
         onChange: (program) => {
             solutionInput.value = serialize(program);
+            if (predict) {
+                clearTimeout(predictTimer);
+                predictTimer = setTimeout(() => predict.refresh(), 300);
+            }
         }});
     solutionInput.value = serialize(solution.getProgram());
+    predict = setupPredict(solution, await getString('predictnovalue', 'qtype_algorithm'));
 
     // What the tests compare, from the options of the form.
     const check = () => ({

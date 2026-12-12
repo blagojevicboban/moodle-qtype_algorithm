@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.29.0 – 2026-12-12 (stable)
+
+- **Prediction questions:** a new kind of question. The teacher marks a block of the solution and a variable (and which time the block runs); students see the algorithm with that block marked and type the value the variable has just before it runs. Graded automatically from the solution (numbers as numbers within the tolerance, text without quotes). The algorithm cannot be run during the attempt, only in the review.
+- Database: five new fields in qtype_algorithm_options (predict, predictblock, predictvar, predictnth, predictinputs); the XML export and import and backup carry them.
+- Requires tiny_algorithm 2.35.0 (2026121201).
+
 ## 2.28.0 – 2026-12-09 (stable)
 
 - **Switch / Case:** supported in the PHP interpreter, Parsons problems, Fill the gaps and analysis, with JS and PHP parity fixtures.
