@@ -11,7 +11,7 @@ before submitting. It uses the flowchart editor of
 the algorithm runs on the server on the inputs of every test and its output is compared with the output of the teacher's
 solution. Without tests the teacher grades it manually.
 
-> Status: **stable** (2.29).
+> Status: **stable** (2.30).
 >
 > 🌐 **Live demo:** [demo.codelabedu.com](https://demo.codelabedu.com) (log in as a guest, or use `teacher` / `student` with password `Demo-2026`; reset every night)
 >
@@ -27,6 +27,8 @@ solution. Without tests the teacher grades it manually.
 | ▶️ **Run Before Submitting** | Run / Step with breakpoints, a console, variable watch with the call stack, a trace table and generated code (pseudo-code and thirteen programming languages) |
 | 🧩 **Parsons Problems** | An option of the question: students get the blocks of the solution in a random order (and up to five wrong blocks with a small mistake) and arrange and nest them; graded with the tests; optional **Check order** marks the blocks out of place |
 | ✏️ **Fill the Gaps** | An option of the question: the solution with up to 10 expressions or conditions emptied (chosen at random per attempt); students type only the missing parts |
+| **Prediction** | An option of the question: students see the solution with one block marked and type the value a variable has just before that block runs |
+| **Find the Bug** | An option of the question: the solution with one changed expression (chosen by the teacher from the changes the tests notice); students run it, choose the block with the bug and, optionally, type the fix, which is checked by the tests |
 | 🔒 **Strict Initialization** | An option of the question: a variable, array element or field must get a value before it is read (as in C, C++, Java), otherwise the run stops with an error, also in grading |
 | 🙈 **Hide the Code and the File Tools** | An option of the question: students see no generated code, no `.fprg` import / export and no picture buttons |
 | 🐞 **Step With a Failed Test** | A failed visible test can be stepped through with its input, which is entered by itself |

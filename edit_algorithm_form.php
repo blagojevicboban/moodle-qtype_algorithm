@@ -177,6 +177,38 @@ class qtype_algorithm_edit_form extends question_edit_form {
         $mform->addElement('static', 'predictanswer', get_string('predictanswer', 'qtype_algorithm'), '');
         $mform->hideIf('predictanswer', 'predict', 'notchecked');
 
+        // A find-the-bug question: students see the solution with one changed expression and find the block.
+        $mform->addElement(
+            'advcheckbox',
+            'findbug',
+            get_string('findbug', 'qtype_algorithm'),
+            get_string('findbug_desc', 'qtype_algorithm')
+        );
+        $mform->addHelpButton('findbug', 'findbug', 'qtype_algorithm');
+        $mform->hideIf('findbug', 'predict', 'checked');
+        $mform->addElement(
+            'static',
+            'bugarea',
+            get_string('bugchoice', 'qtype_algorithm'),
+            html_writer::div('', '', ['id' => 'qtype_algorithm_bugchoice'])
+        );
+        $mform->addHelpButton('bugarea', 'bugchoice', 'qtype_algorithm');
+        foreach (['bugblock', 'bugfield', 'bugtext'] as $name) {
+            $mform->addElement('hidden', $name, '');
+            $mform->setType($name, PARAM_RAW);
+        }
+        $mform->addElement(
+            'advcheckbox',
+            'bugfix',
+            get_string('bugfix', 'qtype_algorithm'),
+            get_string('bugfix_desc', 'qtype_algorithm')
+        );
+        $mform->addHelpButton('bugfix', 'bugfix', 'qtype_algorithm');
+        foreach (['bugarea', 'bugfix'] as $name) {
+            $mform->hideIf($name, 'findbug', 'notchecked');
+            $mform->hideIf($name, 'predict', 'checked');
+        }
+
         // Efficiency: steps compared with the solution, growth, blocks.
         $mform->addElement('header', 'efficiencyheader', get_string('efficiency', 'qtype_algorithm'));
         $mform->addElement('text', 'stepfactor', get_string('stepfactor', 'qtype_algorithm'), ['size' => 6]);
@@ -246,6 +278,11 @@ class qtype_algorithm_edit_form extends question_edit_form {
             $question->predictvar = $o->predictvar ?? '';
             $question->predictnth = (int) ($o->predictnth ?? 1);
             $question->predictinputs = $o->predictinputs ?? '';
+            $question->findbug = $o->findbug ?? 0;
+            $question->bugblock = $o->bugblock ?? '';
+            $question->bugfield = $o->bugfield ?? '';
+            $question->bugtext = $o->bugtext ?? '';
+            $question->bugfix = $o->bugfix ?? 0;
             $question->stepfactor = (float) ($o->stepfactor ?? 0);
             $question->maxgrowth = (string) ($o->maxgrowth ?? '');
             $question->maxblocks = (int) ($o->maxblocks ?? 0);
@@ -319,6 +356,10 @@ class qtype_algorithm_edit_form extends question_edit_form {
             return $errors;
         }
         $tests = json_decode((string) ($data['tests'] ?? ''), true);
+        if (!empty($data['findbug']) && (!is_array($tests) || !$tests)) {
+            $errors['testsarea'] = get_string('findbugneedtests', 'qtype_algorithm');
+            return $errors;
+        }
         if (!is_array($tests) || !$tests) {
             return $errors;
         }
@@ -338,8 +379,41 @@ class qtype_algorithm_edit_form extends question_edit_form {
         }
         if ($messages) {
             $errors['testsarea'] = implode('<br>', array_map('s', $messages));
+        } else if (!empty($data['findbug'])) {
+            $error = $this->bug_error($solution, $computed['tests'], $data);
+            if ($error !== null) {
+                $errors['bugarea'] = $error;
+            }
         }
         return $errors;
+    }
+
+    /**
+     * What is wrong with the bug of a find-the-bug question: none chosen, or no test notices it.
+     *
+     * @param array $solution the solution
+     * @param array $tests the tests with the expected output
+     * @param array $data form data
+     * @return string|null the message, null when the bug is fine
+     */
+    protected function bug_error(array $solution, array $tests, array $data): ?string {
+        $block = (string) ($data['bugblock'] ?? '');
+        $field = (string) ($data['bugfield'] ?? '');
+        $before = $block === '' ? null : \qtype_algorithm\local\findbug::block($solution, $block);
+        if (!$before || !array_key_exists($field, \qtype_algorithm\local\findbug::fields_of($before))) {
+            return get_string('findbugchoose', 'qtype_algorithm');
+        }
+        $buggy = \qtype_algorithm\local\findbug::with_fields($solution, $block, [$field => (string) ($data['bugtext'] ?? '')]);
+        if (!empty($data['strictinit'])) {
+            $buggy['strictInit'] = true;
+        }
+        $results = \qtype_algorithm\local\tester::run_tests($buggy, $tests, qtype_algorithm::check_options((object) $data));
+        foreach ($results as $r) {
+            if (!$r['pass']) {
+                return null;
+            }
+        }
+        return get_string('findbugnotdetected', 'qtype_algorithm');
     }
 
     /**

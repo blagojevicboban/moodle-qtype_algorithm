@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.30.0 – 2026-12-13 (stable)
+
+- **Find-the-bug questions:** a new kind of question. The teacher chooses one bug from the list of changes of one expression of the solution that the tests notice (or a random one); students see the algorithm with the bug, can run it, see the tests it should pass and choose the block with the bug (in a list or by a click on the diagram). Optionally they also type the corrected expression: half of the mark is for the block, half for a fix that passes every test (any such fix is right). The review marks the block and shows the original text.
+- Database: five new fields in qtype_algorithm_options (findbug, bugblock, bugfield, bugtext, bugfix); the XML export and import and backup carry them.
+- Requires tiny_algorithm 2.37.0 (2026121301).
+
 ## 2.29.1 – 2026-12-13 (stable)
 
 - **Translations:** the prediction question and CodeLab export strings are translated into the 12 other languages (bs, cs, de, es, fr, hr, it, mk, pl, pt, sk, sl).

@@ -22,7 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import {AlgorithmEditor} from 'tiny_algorithm/editor';
-import {TestsPanel, cleanTest} from 'tiny_algorithm/tests';
+import {TestsPanel, cleanTest, computeExpected} from 'tiny_algorithm/tests';
 import {cloneProgram, createProgram, deserialize, serialize} from 'tiny_algorithm/model';
 import {CODELAB_LANGS, algorithmToCodelabXml} from 'tiny_algorithm/codelabexport';
 import {languageLabels} from 'tiny_algorithm/codegen';
@@ -30,6 +30,7 @@ import {getString} from 'core/str';
 import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
 import {listBlocks, valueBefore} from 'tiny_algorithm/predict';
+import {detectedMutations} from 'tiny_algorithm/mutate';
 
 /**
  * Algorithm stored in a hidden field, or null.
@@ -122,6 +123,73 @@ const setupPredict = (solution, noValue) => {
 };
 
 /**
+ * The choice of the bug of a find-the-bug question: the changes of one expression that make a test fail.
+ *
+ * @param {Object} solution the editor of the solution
+ * @param {Function} getTests the tests of the form
+ * @param {Function} check what the tests compare
+ * @param {string} lang language code
+ * @returns {Promise<{refresh: Function}>} refresh when the solution, the tests or an option changed
+ */
+const setupFindbug = async(solution, getTests, check, lang) => {
+    const field = (name) => document.querySelector(`input[name="${name}"]`);
+    const [blockInput, fieldInput, textInput] = ['bugblock', 'bugfield', 'bugtext'].map(field);
+    const toggle = document.querySelector('input[type="checkbox"][name="findbug"]');
+    const host = document.getElementById('qtype_algorithm_bugchoice');
+    if (!blockInput || !fieldInput || !textInput || !host || !toggle) {
+        return {refresh: () => null};
+    }
+    const [noneText, randomText, failsText, chooseText] = await Promise.all([
+        getString('findbugnone', 'qtype_algorithm'), getString('findbugrandom', 'qtype_algorithm'),
+        getString('findbugfails', 'qtype_algorithm', '{n}'), getString('bugchoice', 'qtype_algorithm')]);
+    const select = document.createElement('select');
+    select.className = 'form-control w-auto mw-100 d-inline-block me-2 mr-2';
+    select.setAttribute('aria-label', chooseText);
+    const random = document.createElement('button');
+    random.type = 'button';
+    random.className = 'btn btn-secondary btn-sm';
+    random.textContent = randomText;
+    const note = document.createElement('div');
+    note.className = 'text-muted mt-1';
+    host.append(select, random, note);
+    let found = [];
+    const choose = (i) => {
+        const m = found[i];
+        select.value = m ? String(i) : '';
+        blockInput.value = m ? m.block : '';
+        fieldInput.value = m ? m.field : '';
+        textInput.value = m ? m.after : '';
+    };
+    const refresh = () => {
+        if (!toggle.checked) {
+            return;
+        }
+        const program = solution.getProgram();
+        const tests = computeExpected(program, getTests(), lang, check()).tests;
+        found = detectedMutations(program, tests, check(), lang);
+        const labels = new Map(listBlocks(program).map((b, i) => [b.id, `${i + 1}. ${b.label}`]));
+        select.textContent = '';
+        found.forEach((m, i) => {
+            const opt = document.createElement('option');
+            opt.value = String(i);
+            const fails = failsText.replace('{n}', m.failed);
+            opt.textContent = `${labels.get(m.block) || m.block} | ${m.before} \u2192 ${m.after} (${fails})`;
+            select.append(opt);
+        });
+        const kept = found.findIndex((m) => m.block === blockInput.value && m.field === fieldInput.value &&
+            m.after === textInput.value);
+        choose(kept >= 0 ? kept : 0);
+        select.hidden = random.hidden = !found.length;
+        note.textContent = found.length ? '' : noneText;
+    };
+    select.addEventListener('change', () => choose(Number(select.value)));
+    random.addEventListener('click', () => choose(Math.floor(Math.random() * found.length)));
+    toggle.addEventListener('change', refresh);
+    refresh();
+    return {refresh};
+};
+
+/**
  * Set up the form.
  *
  * @param {string} lang language code
@@ -147,6 +215,14 @@ export const init = async(lang, codeConfig = {}) => {
     let solution = null;
     let predict = null;
     let predictTimer = null;
+    let findbug = null;
+    let findbugTimer = null;
+    const findbugLater = () => {
+        if (findbug) {
+            clearTimeout(findbugTimer);
+            findbugTimer = setTimeout(() => findbug.refresh(), 500);
+        }
+    };
     workspace(solutionHost, lang, () => solution.zoom.autoFit());
     solution = new AlgorithmEditor(solutionHost, {program: load(solutionInput), lang, chooseLanguage: true, codeConfig,
         onChange: (program) => {
@@ -155,6 +231,7 @@ export const init = async(lang, codeConfig = {}) => {
                 clearTimeout(predictTimer);
                 predictTimer = setTimeout(() => predict.refresh(), 300);
             }
+            findbugLater();
         }});
     solutionInput.value = serialize(solution.getProgram());
     predict = setupPredict(solution, await getString('predictnovalue', 'qtype_algorithm'));
@@ -173,6 +250,7 @@ export const init = async(lang, codeConfig = {}) => {
             }
             return {...stored, hidden: Boolean(tc.hidden)};
         }));
+        findbugLater();
     };
     const panel = new TestsPanel(testsHost, {tests: loadTests(testsInput), mode: 'teacher', lang, check: check(),
         getSolution: () => solution.getProgram(), hiddenOption: true, weightOption: true, onChange: saveTests});
@@ -180,7 +258,9 @@ export const init = async(lang, codeConfig = {}) => {
     [...options, tolerance].forEach((input) => input && input.addEventListener('change', () => {
         panel.check = check();
         panel.refreshExpected();
+        findbugLater();
     }));
+    findbug = await setupFindbug(solution, () => panel.tests, check, lang);
 
     // Starting template: its own editor, shown when the teacher ticks the option.
     let template = null;

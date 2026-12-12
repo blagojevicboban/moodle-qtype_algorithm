@@ -23,13 +23,16 @@
 import {AlgorithmEditor} from 'tiny_algorithm/editor';
 import {AlgorithmRunner} from 'tiny_algorithm/runner';
 import {TestsPanel} from 'tiny_algorithm/tests';
-import {deserialize, serialize} from 'tiny_algorithm/model';
+import {deserialize, findBlock, serialize} from 'tiny_algorithm/model';
 import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
 import {openClassView} from 'tiny_algorithm/classview';
 import {showToast} from 'tiny_algorithm/dialog';
 import {renderProgram} from 'tiny_algorithm/render';
 import {t} from 'tiny_algorithm/strings';
+import {MUTABLE_FIELDS} from 'tiny_algorithm/mutate';
+import {listBlocks} from 'tiny_algorithm/predict';
+import {getStrings} from 'core/str';
 import Ajax from 'core/ajax';
 
 /**
@@ -261,5 +264,145 @@ export const initPredict = async(containerId, readonly, lang, solution, blockId,
             n.setAttribute('stroke', '#d9480f');
             n.setAttribute('stroke-width', '4');
         });
+    }
+};
+
+/**
+ * A find-the-bug question: the algorithm with the bug can be run; the student chooses the block with the bug (in the list
+ * or by a click on the diagram) and, when asked, types the corrected texts of that block.
+ *
+ * @param {string} containerId id of the element that receives the diagram
+ * @param {string} answerId id of the hidden input with the chosen block
+ * @param {string} fixId id of the hidden input with the fix (JSON of the texts by field)
+ * @param {string} choiceId id of the element that receives the list and the fields of the fix
+ * @param {boolean} readonly true when the response can no longer be changed
+ * @param {string} lang language code
+ * @param {string} buggy the algorithm with the bug (base64 encoded JSON)
+ * @param {boolean} askFix the student also types the fix
+ * @param {Object} [codeConfig] code languages of the site, the course and the question
+ */
+export const initFindbug = async(containerId, answerId, fixId, choiceId, readonly, lang, buggy, askFix, codeConfig = {}) => {
+    await loadStrings();
+    const container = document.getElementById(containerId);
+    const answer = document.getElementById(answerId);
+    const fixInput = document.getElementById(fixId);
+    const choice = document.getElementById(choiceId);
+    const program = decode(buggy);
+    if (!container || !answer || !fixInput || !choice || !program) {
+        return;
+    }
+    const fieldNames = [...new Set(Object.values(MUTABLE_FIELDS).flat())];
+    const strings = await getStrings([{key: 'bugblock', component: 'qtype_algorithm'},
+        {key: 'bugnoblock', component: 'qtype_algorithm'},
+        ...fieldNames.map((f) => ({key: `bugfield_${f}`, component: 'qtype_algorithm'}))]);
+    const fieldLabel = Object.fromEntries(fieldNames.map((f, i) => [f, strings[i + 2]]));
+    const viewer = new AlgorithmRunner(container, program, {lang, codeConfig});
+
+    const select = document.createElement('select');
+    select.id = `${choiceId}_block`;
+    select.className = 'form-control w-auto mw-100';
+    select.disabled = readonly;
+    const label = document.createElement('label');
+    label.htmlFor = select.id;
+    label.className = 'd-block mt-2';
+    label.textContent = strings[0];
+    const none = document.createElement('option');
+    none.value = '';
+    none.textContent = strings[1];
+    select.append(none);
+    listBlocks(program).forEach((b, i) => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = `${i + 1}. ${'\u00a0\u00a0'.repeat(b.depth)}${b.label}`;
+        select.append(opt);
+    });
+    const fields = document.createElement('div');
+    fields.className = 'mt-2';
+    choice.append(label, select, fields);
+
+    let saved = {};
+    try {
+        saved = JSON.parse(fixInput.value || '{}') || {};
+    } catch (e) {
+        saved = {};
+    }
+    const store = () => {
+        answer.value = select.value;
+        const texts = {};
+        fields.querySelectorAll('input[data-field]').forEach((input) => {
+            texts[input.dataset.field] = input.value;
+        });
+        fixInput.value = Object.keys(texts).length ? JSON.stringify(texts) : '';
+    };
+    const showFields = (keep) => {
+        fields.textContent = '';
+        const found = select.value ? findBlock(program, select.value) : null;
+        if (!askFix || !found) {
+            return;
+        }
+        (MUTABLE_FIELDS[found.block.type] || []).forEach((name) => {
+            const id = `${choiceId}_${name}`;
+            const row = document.createElement('div');
+            row.className = 'mb-1';
+            const l = document.createElement('label');
+            l.htmlFor = id;
+            l.className = 'me-2 mr-2';
+            l.textContent = fieldLabel[name];
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.id = id;
+            input.dataset.field = name;
+            input.className = 'form-control d-inline-block w-auto';
+            input.size = 30;
+            input.maxLength = 500;
+            input.autocomplete = 'off';
+            input.spellcheck = false;
+            input.readOnly = readonly;
+            input.value = keep && typeof saved[name] === 'string' ? saved[name] : String(found.block[name] ?? '');
+            input.addEventListener('input', store);
+            row.append(l, input);
+            fields.append(row);
+        });
+    };
+    select.value = [...select.options].some((o) => o.value === answer.value) ? answer.value : '';
+    showFields(true);
+    if (select.value) {
+        viewer.showBlock(select.value, false);
+    }
+    if (readonly) {
+        return;
+    }
+    select.addEventListener('change', () => {
+        showFields(false);
+        store();
+        viewer.showBlock(select.value || null, false);
+    });
+    // A click on a block of the diagram chooses it.
+    container.addEventListener('click', (e) => {
+        const node = e.target instanceof Element ? e.target.closest('.tiny_algorithm-node[data-id]') : null;
+        if (node && [...select.options].some((o) => o.value === node.dataset.id) && select.value !== node.dataset.id) {
+            select.value = node.dataset.id;
+            showFields(false);
+            store();
+        }
+    });
+};
+
+/**
+ * The review of a find-the-bug question: the algorithm with the bug, its block marked.
+ *
+ * @param {string} containerId id of the element that receives the diagram
+ * @param {string} buggy the algorithm with the bug (base64 encoded JSON)
+ * @param {string} blockId id of the block with the bug
+ * @param {string} lang language code
+ * @param {Object} [codeConfig] code languages of the site, the course and the question
+ */
+export const showBug = async(containerId, buggy, blockId, lang, codeConfig = {}) => {
+    await loadStrings();
+    const container = document.getElementById(containerId);
+    const program = decode(buggy);
+    if (container && program) {
+        const viewer = new AlgorithmRunner(container, program, {lang, codeConfig});
+        viewer.showBlock(blockId, false);
     }
 };

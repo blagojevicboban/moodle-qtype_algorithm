@@ -180,5 +180,23 @@ function xmldb_qtype_algorithm_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026121200, 'qtype', 'algorithm');
     }
+
+    if ($oldversion < 2026121301) {
+        // Find-the-bug questions of 2.30.
+        $table = new xmldb_table('qtype_algorithm_options');
+        $fields = [
+            new xmldb_field('findbug', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'predictinputs'),
+            new xmldb_field('bugblock', XMLDB_TYPE_CHAR, '64', null, null, null, null, 'findbug'),
+            new xmldb_field('bugfield', XMLDB_TYPE_CHAR, '32', null, null, null, null, 'bugblock'),
+            new xmldb_field('bugtext', XMLDB_TYPE_TEXT, null, null, null, null, null, 'bugfield'),
+            new xmldb_field('bugfix', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'bugtext'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026121301, 'qtype', 'algorithm');
+    }
     return true;
 }

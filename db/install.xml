@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="question/type/algorithm/db" VERSION="20261212" COMMENT="XMLDB file for Moodle question/type/algorithm"
+<XMLDB PATH="question/type/algorithm/db" VERSION="20261213" COMMENT="XMLDB file for Moodle question/type/algorithm"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
 >
@@ -35,6 +35,11 @@
         <FIELD NAME="predictvar" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="Name of the variable whose value is asked."/>
         <FIELD NAME="predictnth" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="The time the block runs when the value is read, 0 for the last time."/>
         <FIELD NAME="predictinputs" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Input values of the run, one per line."/>
+        <FIELD NAME="findbug" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 for a find-the-bug question: students see the solution with one changed expression and find it."/>
+        <FIELD NAME="bugblock" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Id of the block with the bug."/>
+        <FIELD NAME="bugfield" TYPE="char" LENGTH="32" NOTNULL="false" SEQUENCE="false" COMMENT="Field of the block the bug changed."/>
+        <FIELD NAME="bugtext" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="The changed text of that field."/>
+        <FIELD NAME="bugfix" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 when students also type the fix, checked by the tests."/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

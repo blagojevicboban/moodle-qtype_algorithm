@@ -49,6 +49,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
         if ($question->predict) {
             return $result . $this->prediction($qa, $options, $answer);
         }
+        if ($question->findbug) {
+            return $result . $this->find_bug($qa, $options, $answer);
+        }
         // The editor is the answer field: a group with a legend for screen readers, described by the rules.
         $rulesid = $inputname . '_rules';
         $legend = get_string('answerlegend', 'qtype_algorithm');
@@ -145,6 +148,69 @@ class qtype_algorithm_renderer extends qtype_renderer {
     }
 
     /**
+     * A find-the-bug question: the algorithm with the bug (it can be run), the tests it should pass, the choice of the
+     * block and the fields of the fix.
+     *
+     * @param question_attempt $qa the attempt
+     * @param question_display_options $options display options
+     * @param string $answer the chosen block so far
+     * @return string HTML
+     */
+    protected function find_bug(question_attempt $qa, question_display_options $options, string $answer): string {
+        $question = $qa->get_question();
+        $inputname = $qa->get_qt_field_name('answer');
+        $fixname = $qa->get_qt_field_name('fix');
+        $fix = (string) $qa->get_last_qt_var('fix', '');
+        $containerid = $inputname . '_algorithm';
+        $choiceid = $inputname . '_choice';
+        $html = html_writer::tag('legend', get_string('answerlegend', 'qtype_algorithm'), ['class' => 'sr-only visually-hidden']);
+        $html .= html_writer::tag('p', get_string($question->bugfix ? 'findbugintrofix' : 'findbugintro', 'qtype_algorithm'));
+        $html .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $inputname, 'id' => $inputname,
+            'value' => $answer]);
+        $html .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $fixname, 'id' => $fixname, 'value' => $fix]);
+        $html .= html_writer::tag('div', '', ['id' => $containerid, 'class' => 'qtype_algorithm_container']);
+        $html .= $this->visible_tests($question);
+        $html .= html_writer::tag('div', '', ['id' => $choiceid, 'class' => 'qtype_algorithm_bugchoice']);
+        if ($qa->get_state() == question_state::$invalid) {
+            $html .= html_writer::nonempty_tag(
+                'div',
+                $question->get_validation_error(['answer' => $answer, 'fix' => $fix]),
+                ['class' => 'validationerror']
+            );
+        }
+        $this->page->requires->js_call_amd('qtype_algorithm/attempt', 'initFindbug', [
+            $containerid, $inputname, $fixname, $choiceid, (bool) $options->readonly, current_language(),
+            $question->buggy_program(), (bool) $question->bugfix, $question->code_config($this->page->context),
+        ]);
+        return html_writer::tag('fieldset', $html, ['class' => 'qtype_algorithm_answer']);
+    }
+
+    /**
+     * The tests a find-the-bug question shows: inputs and the output the algorithm should give.
+     *
+     * @param qtype_algorithm_question $question the question
+     * @return string HTML, '' when the tests are not shown
+     */
+    protected function visible_tests(qtype_algorithm_question $question): string {
+        if (!$question->showtests) {
+            return '';
+        }
+        $table = new html_table();
+        $table->attributes['class'] = 'generaltable qtype_algorithm_results w-auto mt-2';
+        $table->caption = get_string('findbugtests', 'qtype_algorithm');
+        $table->head = [get_string('test', 'qtype_algorithm'), get_string('inputs', 'qtype_algorithm'),
+            get_string('expected', 'qtype_algorithm')];
+        $pre = fn($text) => html_writer::tag('pre', s($text), ['class' => 'mb-0']);
+        foreach (array_values($question->tests) as $i => $tc) {
+            if (empty($tc['hidden'])) {
+                $inputs = tester::call_text($tc) ?? implode(', ', tester::parse_inputs($tc['inputs'] ?? ''));
+                $table->data[] = [$i + 1, $pre($inputs), $pre((string) ($tc['expected'] ?? ''))];
+            }
+        }
+        return $table->data ? html_writer::table($table) : '';
+    }
+
+    /**
      * The class view of this question for the teacher (the answers of the students as small diagrams), when the
      * question is shown in a quiz to someone who may see its reports.
      *
@@ -211,6 +277,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
      */
     public function specific_feedback(question_attempt $qa) {
         $question = $qa->get_question();
+        if ($question->findbug) {
+            return $this->find_bug_feedback($question, $qa->get_last_qt_data());
+        }
         if (!$question->has_tests()) {
             return '';
         }
@@ -295,6 +364,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
      */
     public function correct_response(question_attempt $qa) {
         $question = $qa->get_question();
+        if ($question->findbug) {
+            return $this->find_bug_answer($qa);
+        }
         if ($question->predict) {
             $value = $question->predict_value()['value'];
             return $value === null ? '' : get_string('predictcorrect', 'qtype_algorithm', s($value));
@@ -306,6 +378,46 @@ class qtype_algorithm_renderer extends qtype_renderer {
         $this->page->requires->js_call_amd('qtype_algorithm/attempt', 'showSolution', [$id, $question->solution,
             current_language(), $question->code_config($this->page->context)]);
         return html_writer::div(get_string('correctsolution', 'qtype_algorithm'), 'mb-1') .
+            html_writer::div('', 'qtype_algorithm_container', ['id' => $id]);
+    }
+
+    /**
+     * Whether the student chose the block with the bug and whether the fix passes the tests.
+     *
+     * @param qtype_algorithm_question $question the question
+     * @param array $response the response
+     * @return string HTML
+     */
+    protected function find_bug_feedback(qtype_algorithm_question $question, array $response): string {
+        if (!$question->is_gradable_response($response)) {
+            return '';
+        }
+        $result = $question->findbug_result($response);
+        $lines = [get_string($result['block'] ? 'findbugright' : 'findbugwrong', 'qtype_algorithm')];
+        if ($result['fix'] !== null) {
+            $lines[] = get_string($result['fix'] ? 'findbugfixright' : 'findbugfixwrong', 'qtype_algorithm');
+        }
+        return html_writer::alist($lines, ['class' => 'mb-0']);
+    }
+
+    /**
+     * The block with the bug, marked in the diagram, and the text it had in the solution.
+     *
+     * @param question_attempt $qa the attempt
+     * @return string HTML
+     */
+    protected function find_bug_answer(question_attempt $qa): string {
+        $question = $qa->get_question();
+        $solution = qtype_algorithm_question::decode_answer($question->solution);
+        $block = $solution ? \qtype_algorithm\local\findbug::block($solution, $question->bugblock) : null;
+        if (!$block) {
+            return '';
+        }
+        $id = $qa->get_qt_field_name('bug');
+        $this->page->requires->js_call_amd('qtype_algorithm/attempt', 'showBug', [$id, $question->buggy_program(),
+            $question->bugblock, current_language(), $question->code_config($this->page->context)]);
+        $a = (object) ['wrong' => s($question->bugtext), 'right' => s((string) ($block[$question->bugfield] ?? ''))];
+        return html_writer::div(get_string('findbugcorrect', 'qtype_algorithm', $a), 'mb-1') .
             html_writer::div('', 'qtype_algorithm_container', ['id' => $id]);
     }
 }

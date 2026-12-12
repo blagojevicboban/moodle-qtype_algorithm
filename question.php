@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_algorithm\local\findbug;
 use qtype_algorithm\local\growth;
 use qtype_algorithm\local\tester;
 
@@ -117,6 +118,24 @@ class qtype_algorithm_question extends question_graded_automatically {
 
     /** @var string input values of the run, one per line */
     public $predictinputs = '';
+
+    /** @var bool a find-the-bug question: the student sees the solution with one changed expression and finds it */
+    public $findbug = false;
+
+    /** @var string id of the block with the bug */
+    public $bugblock = '';
+
+    /** @var string field of the block the bug changed */
+    public $bugfield = '';
+
+    /** @var string the changed text of that field */
+    public $bugtext = '';
+
+    /** @var bool the student also types the fix (half of the mark for the block, half for a fix that passes the tests) */
+    public $bugfix = false;
+
+    /** @var array whether the fix of a response passes the tests, by fix */
+    protected $fixcache = [];
 
     /** Longest value a student may type in a prediction question. */
     const MAX_PREDICT_LENGTH = 200;
@@ -218,7 +237,7 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return bool
      */
     public function has_tests(): bool {
-        return !$this->predict && $this->tests && self::decode_answer($this->solution) !== null;
+        return !$this->predict && !$this->findbug && $this->tests && self::decode_answer($this->solution) !== null;
     }
 
     /**
@@ -229,7 +248,7 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return question_behaviour
      */
     public function make_behaviour(question_attempt $qa, $preferredbehaviour) {
-        if (!$this->predict && !$this->has_tests()) {
+        if (!$this->predict && !$this->findbug && !$this->has_tests()) {
             return question_engine::make_behaviour('manualgraded', $qa, $preferredbehaviour);
         }
         return parent::make_behaviour($qa, $preferredbehaviour);
@@ -407,6 +426,10 @@ class qtype_algorithm_question extends question_graded_automatically {
             $right = $this->predict_right((string) ($response['answer'] ?? ''));
             return [$right ? 1 : 0, question_state::graded_state_for_fraction($right ? 1 : 0)];
         }
+        if ($this->findbug) {
+            $fraction = $this->findbug_fraction($response);
+            return [$fraction, question_state::graded_state_for_fraction($fraction)];
+        }
         $results = $this->test_results($response);
         $passed = 0;
         $weight = 0.0;
@@ -463,7 +486,7 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return array
      */
     public function get_expected_data() {
-        return ['answer' => PARAM_RAW];
+        return $this->findbug ? ['answer' => PARAM_RAW, 'fix' => PARAM_RAW] : ['answer' => PARAM_RAW];
     }
 
     /**
@@ -560,6 +583,9 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return string|null
      */
     public function summarise_response(array $response) {
+        if ($this->findbug) {
+            return $this->findbug_summary($response);
+        }
         if ($this->predict) {
             $answer = trim((string) ($response['answer'] ?? ''));
             return $answer === '' ? null : $answer;
@@ -590,6 +616,12 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return array|null
      */
     public function get_correct_response() {
+        if ($this->findbug) {
+            $model = self::decode_answer($this->solution);
+            $block = $model ? findbug::block($model, $this->bugblock) : null;
+            return $block ? ['answer' => $this->bugblock,
+                'fix' => json_encode(findbug::fields_of($block), JSON_UNESCAPED_UNICODE)] : null;
+        }
         if ($this->predict) {
             $value = $this->predict_value()['value'];
             return $value === null ? null : ['answer' => $value];
@@ -604,6 +636,11 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return bool
      */
     public function is_complete_response(array $response) {
+        if ($this->findbug) {
+            $id = (string) ($response['answer'] ?? '');
+            $buggy = $id === '' || $this->is_too_large($response) ? null : $this->buggy_model();
+            return $buggy !== null && findbug::block($buggy, $id) !== null;
+        }
         if ($this->predict) {
             return trim((string) ($response['answer'] ?? '')) !== '' && !$this->is_too_large($response);
         }
@@ -617,6 +654,10 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return bool
      */
     public function is_too_large(array $response): bool {
+        if ($this->findbug) {
+            return strlen((string) ($response['answer'] ?? '')) > 64 ||
+                strlen((string) ($response['fix'] ?? '')) > findbug::MAX_FIX_LENGTH;
+        }
         if ($this->predict) {
             return mb_strlen((string) ($response['answer'] ?? '')) > self::MAX_PREDICT_LENGTH;
         }
@@ -641,6 +682,9 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return string
      */
     public function get_validation_error(array $response) {
+        if ($this->findbug) {
+            return $this->is_complete_response($response) ? '' : get_string('pleasefindbug', 'qtype_algorithm');
+        }
         if ($this->predict) {
             return $this->is_too_large($response) ? get_string('predicttoolong', 'qtype_algorithm', self::MAX_PREDICT_LENGTH)
                 : ($this->is_complete_response($response) ? '' : get_string('pleasepredict', 'qtype_algorithm'));
@@ -689,6 +733,93 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return bool
      */
     public function is_same_response(array $prevresponse, array $newresponse) {
-        return question_utils::arrays_same_at_key_missing_is_blank($prevresponse, $newresponse, 'answer');
+        return question_utils::arrays_same_at_key_missing_is_blank($prevresponse, $newresponse, 'answer') &&
+            question_utils::arrays_same_at_key_missing_is_blank($prevresponse, $newresponse, 'fix');
+    }
+
+    /**
+     * The algorithm students see in a find-the-bug question: the solution with the changed field.
+     *
+     * @return array|null null when the solution or the block is missing
+     */
+    public function buggy_model(): ?array {
+        $model = self::decode_answer($this->solution);
+        if (!$model || $this->bugblock === '' || $this->bugfield === '') {
+            return null;
+        }
+        unset($model['codeLock']);
+        return findbug::with_fields($model, $this->bugblock, [$this->bugfield => $this->bugtext]);
+    }
+
+    /**
+     * The algorithm with the bug, base64 encoded JSON for the browser.
+     *
+     * @return string '' when there is none
+     */
+    public function buggy_program(): string {
+        $model = $this->buggy_model();
+        $json = $model ? json_encode($model, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : false;
+        return $json === false ? '' : base64_encode($json);
+    }
+
+    /**
+     * Did the student choose the block with the bug, and does their fix make every test pass?
+     *
+     * @param array $response the response
+     * @return array ['block' => bool, 'fix' => bool|null (null without a fix to check: not asked for, or a wrong block)]
+     */
+    public function findbug_result(array $response): array {
+        $block = $this->bugblock !== '' && (string) ($response['answer'] ?? '') === $this->bugblock;
+        if (!$block || !$this->bugfix) {
+            return ['block' => $block, 'fix' => null];
+        }
+        $fields = findbug::decode_fix((string) ($response['fix'] ?? ''));
+        $key = json_encode($fields);
+        if (!array_key_exists($key, $this->fixcache)) {
+            $buggy = $this->buggy_model();
+            $fixed = $buggy && $fields ? findbug::with_fields($buggy, $this->bugblock, $fields) : null;
+            $pass = false;
+            if ($fixed && $this->tests) {
+                $results = $this->cached_results($fixed, 'findbug:' . $key);
+                $pass = count(array_filter($results, fn($r) => $r['pass'])) === count($this->tests);
+            }
+            $this->fixcache[$key] = $pass;
+        }
+        return ['block' => true, 'fix' => $this->fixcache[$key]];
+    }
+
+    /**
+     * The mark of a find-the-bug response: the right block (half of the mark when a fix is asked for) and a fix that
+     * passes every test (the other half).
+     *
+     * @param array $response the response
+     * @return float
+     */
+    public function findbug_fraction(array $response): float {
+        $result = $this->findbug_result($response);
+        if (!$result['block']) {
+            return 0.0;
+        }
+        return $this->bugfix && !$result['fix'] ? 0.5 : 1.0;
+    }
+
+    /**
+     * Summary of a find-the-bug response for the reports: the kind of the chosen block and the fix.
+     *
+     * @param array $response the response
+     * @return string|null
+     */
+    protected function findbug_summary(array $response): ?string {
+        $id = (string) ($response['answer'] ?? '');
+        $buggy = $id === '' ? null : $this->buggy_model();
+        $block = $buggy ? findbug::block($buggy, $id) : null;
+        if (!$block) {
+            return null;
+        }
+        $parts = [get_string('findbugsummary', 'qtype_algorithm', s((string) ($block['type'] ?? '')))];
+        foreach (findbug::decode_fix((string) ($response['fix'] ?? '')) as $field => $value) {
+            $parts[] = $field . ': ' . $value;
+        }
+        return implode('; ', $parts);
     }
 }
