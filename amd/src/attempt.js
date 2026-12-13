@@ -133,6 +133,20 @@ const addTutor = async(root, editor, tutor) => {
             },
             getProblem: () => [...root.querySelectorAll('.tiny_algorithm-error, .tiny_algorithm-test-note')]
                 .map((e) => e.textContent.trim()).filter(Boolean).slice(-5).join('\n'),
+            explain: () => {
+                const notes = [...root.querySelectorAll('.tiny_algorithm-error, .tiny_algorithm-test-note')]
+                    .map((e) => e.textContent.trim()).filter(Boolean).slice(-3);
+                if (!notes.length) {
+                    return null;
+                }
+                const box = document.createElement('div');
+                notes.forEach((line) => {
+                    const p = document.createElement('div');
+                    p.textContent = line;
+                    box.append(p);
+                });
+                return box;
+            },
             first: true,
         });
     } catch (e) {
