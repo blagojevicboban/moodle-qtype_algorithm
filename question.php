@@ -140,6 +140,15 @@ class qtype_algorithm_question extends question_graded_automatically {
     /** Longest value a student may type in a prediction question. */
     const MAX_PREDICT_LENGTH = 200;
 
+    /** @var string variables (columns) of a trace table, separated by commas */
+    public $tracevars = '';
+
+    /** @var int rows of a trace table (the first runs of the block), 0 for a prediction of one value */
+    public $tracerows = 0;
+
+    /** @var array|null the cells of a trace table, computed once: rows of values and the error */
+    protected $traced = null;
+
     /** @var array|null the value of a prediction question, computed once: value and error */
     protected $predicted = null;
 
@@ -422,6 +431,11 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return array [fraction, state]
      */
     public function grade_response(array $response) {
+        if ($this->is_trace()) {
+            $graded = $this->trace_grade($response);
+            $fraction = $graded['total'] ? $graded['right'] / $graded['total'] : 0;
+            return [$fraction, question_state::graded_state_for_fraction($fraction)];
+        }
         if ($this->predict) {
             $right = $this->predict_right((string) ($response['answer'] ?? ''));
             return [$right ? 1 : 0, question_state::graded_state_for_fraction($right ? 1 : 0)];
@@ -613,6 +627,10 @@ class qtype_algorithm_question extends question_graded_automatically {
         if ($this->findbug) {
             return $this->findbug_summary($response);
         }
+        if ($this->is_trace()) {
+            $summary = \qtype_algorithm\local\trace::summary((string) ($response['answer'] ?? ''));
+            return trim($summary, '; ,') === '' ? null : $summary;
+        }
         if ($this->predict) {
             $answer = trim((string) ($response['answer'] ?? ''));
             return $answer === '' ? null : $answer;
@@ -634,7 +652,7 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return array
      */
     public function un_summarise_response(string $summary) {
-        return $this->predict && $summary !== '' ? ['answer' => $summary] : [];
+        return $this->predict && !$this->is_trace() && $summary !== '' ? ['answer' => $summary] : [];
     }
 
     /**
@@ -648,6 +666,10 @@ class qtype_algorithm_question extends question_graded_automatically {
             $block = $model ? findbug::block($model, $this->bugblock) : null;
             return $block ? ['answer' => $this->bugblock,
                 'fix' => json_encode(findbug::fields_of($block), JSON_UNESCAPED_UNICODE)] : null;
+        }
+        if ($this->is_trace()) {
+            $rows = $this->trace_cells()['rows'];
+            return $rows ? ['answer' => json_encode($rows, JSON_UNESCAPED_UNICODE)] : null;
         }
         if ($this->predict) {
             $value = $this->predict_value()['value'];
@@ -668,6 +690,11 @@ class qtype_algorithm_question extends question_graded_automatically {
             $buggy = $id === '' || $this->is_too_large($response) ? null : $this->buggy_model();
             return $buggy !== null && findbug::block($buggy, $id) !== null;
         }
+        if ($this->is_trace()) {
+            $cells = array_merge(...\qtype_algorithm\local\trace::rows_of((string) ($response['answer'] ?? '')) ?: [[]]);
+            $filled = array_filter($cells, fn($c) => $c !== '');
+            return $filled && !$this->is_too_large($response);
+        }
         if ($this->predict) {
             return trim((string) ($response['answer'] ?? '')) !== '' && !$this->is_too_large($response);
         }
@@ -684,6 +711,9 @@ class qtype_algorithm_question extends question_graded_automatically {
         if ($this->findbug) {
             return strlen((string) ($response['answer'] ?? '')) > 64 ||
                 strlen((string) ($response['fix'] ?? '')) > findbug::MAX_FIX_LENGTH;
+        }
+        if ($this->is_trace()) {
+            return strlen((string) ($response['answer'] ?? '')) > \qtype_algorithm\local\trace::MAX_ANSWER_LENGTH;
         }
         if ($this->predict) {
             return mb_strlen((string) ($response['answer'] ?? '')) > self::MAX_PREDICT_LENGTH;
@@ -712,6 +742,10 @@ class qtype_algorithm_question extends question_graded_automatically {
         if ($this->findbug) {
             return $this->is_complete_response($response) ? '' : get_string('pleasefindbug', 'qtype_algorithm');
         }
+        if ($this->is_trace()) {
+            return $this->is_too_large($response) ? get_string('toolarge', 'qtype_algorithm', self::MAX_BLOCKS)
+                : ($this->is_complete_response($response) ? '' : get_string('pleasetrace', 'qtype_algorithm'));
+        }
         if ($this->predict) {
             return $this->is_too_large($response) ? get_string('predicttoolong', 'qtype_algorithm', self::MAX_PREDICT_LENGTH)
                 : ($this->is_complete_response($response) ? '' : get_string('pleasepredict', 'qtype_algorithm'));
@@ -739,6 +773,57 @@ class qtype_algorithm_question extends question_graded_automatically {
             ) : ['value' => null, 'error' => null];
         }
         return $this->predicted;
+    }
+
+    /**
+     * Is this a trace table (a prediction question with rows and variables)?
+     *
+     * @return bool
+     */
+    public function is_trace(): bool {
+        return $this->predict && $this->tracerows > 0 && trim($this->tracevars) !== '';
+    }
+
+    /**
+     * The variables (columns) of the trace table.
+     *
+     * @return string[]
+     */
+    public function trace_variables(): array {
+        return \qtype_algorithm\local\trace::variables($this->tracevars);
+    }
+
+    /**
+     * The values the solution has in each row of the trace table.
+     *
+     * @return array ['rows' => rows of texts, 'error' => message or null]
+     */
+    public function trace_cells(): array {
+        if ($this->traced === null) {
+            $model = self::decode_answer($this->solution);
+            $this->traced = $model ? \qtype_algorithm\local\trace::cells(
+                $model,
+                $this->predictinputs,
+                $this->predictblock,
+                $this->trace_variables(),
+                $this->tracerows
+            ) : ['rows' => [], 'error' => null];
+        }
+        return $this->traced;
+    }
+
+    /**
+     * Grade a response of a trace table cell by cell.
+     *
+     * @param array $response the response
+     * @return array ['right' => cells right, 'total' => cells, 'cells' => rows of true / false]
+     */
+    public function trace_grade(array $response): array {
+        return \qtype_algorithm\local\trace::grade(
+            $this->trace_cells()['rows'],
+            (string) ($response['answer'] ?? ''),
+            $this->check_options()
+        );
     }
 
     /**

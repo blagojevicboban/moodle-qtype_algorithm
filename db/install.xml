@@ -35,6 +35,8 @@
         <FIELD NAME="predictvar" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="Name of the variable whose value is asked."/>
         <FIELD NAME="predictnth" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="The time the block runs when the value is read, 0 for the last time."/>
         <FIELD NAME="predictinputs" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Input values of the run, one per line."/>
+        <FIELD NAME="tracevars" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Variables (columns) of a trace table: a prediction question that asks the values of several variables."/>
+        <FIELD NAME="tracerows" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Rows of the trace table (the first runs of the block), 0 for a single value."/>
         <FIELD NAME="findbug" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 for a find-the-bug question: students see the solution with one changed expression and find it."/>
         <FIELD NAME="bugblock" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Id of the block with the bug."/>
         <FIELD NAME="bugfield" TYPE="char" LENGTH="32" NOTNULL="false" SEQUENCE="false" COMMENT="Field of the block the bug changed."/>

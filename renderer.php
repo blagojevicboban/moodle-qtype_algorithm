@@ -46,6 +46,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
         $containerid = $inputname . '_algorithm';
 
         $result = html_writer::tag('div', $question->format_questiontext($qa), ['class' => 'qtext']);
+        if ($question->is_trace()) {
+            return $result . $this->trace_table($qa, $options, $answer);
+        }
         if ($question->predict) {
             return $result . $this->prediction($qa, $options, $answer);
         }
@@ -117,6 +120,49 @@ class qtype_algorithm_renderer extends qtype_renderer {
                     ? ['usageid' => (int) $qa->get_usage_id(), 'slot' => (int) $qa->get_slot()] : null],
         ]);
         return $result;
+    }
+
+    /**
+     * A trace table: the diagram with the asked block marked and a table to fill, a row for each run of the block and a
+     * column for each variable. The cells are kept as JSON in a hidden field (see initTrace).
+     *
+     * @param question_attempt $qa the attempt
+     * @param question_display_options $options display options
+     * @param string $answer the rows so far (JSON)
+     * @return string HTML
+     */
+    protected function trace_table(question_attempt $qa, question_display_options $options, string $answer): string {
+        $question = $qa->get_question();
+        $inputname = $qa->get_qt_field_name('answer');
+        $containerid = $inputname . '_algorithm';
+        $tableid = $inputname . '_trace';
+        $cells = $question->trace_cells();
+        $marks = null;
+        if ($options->readonly && $options->correctness) {
+            $marks = ['expected' => $cells['rows'], 'cells' => $question->trace_grade(['answer' => $answer])['cells']];
+        }
+        $html = html_writer::tag('div', '', ['id' => $containerid, 'class' => 'qtype_algorithm_container']);
+        $html .= html_writer::tag('p', get_string('traceprompt', 'qtype_algorithm', $question->tracerows), ['class' => 'mt-2']);
+        $html .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $inputname, 'id' => $inputname,
+            'value' => $answer]);
+        $html .= html_writer::tag('div', '', ['id' => $tableid, 'class' => 'qtype_algorithm_trace']);
+        if ($qa->get_state() == question_state::$invalid) {
+            $html .= html_writer::nonempty_tag(
+                'div',
+                $question->get_validation_error(['answer' => $answer]),
+                ['class' => 'validationerror']
+            );
+        }
+        $this->page->requires->js_call_amd('qtype_algorithm/attempt', 'initPredict', [
+            $containerid, (bool) $options->readonly, current_language(), $question->solution, $question->predictblock,
+            $question->code_config($this->page->context),
+        ]);
+        $this->page->requires->js_call_amd('qtype_algorithm/attempt', 'initTrace', [
+            $tableid, $inputname, (bool) $options->readonly, $question->trace_variables(),
+            max(1, count($cells['rows'])), $marks,
+        ]);
+        return html_writer::tag('fieldset', html_writer::tag('legend', get_string('answerlegend', 'qtype_algorithm'), [
+            'class' => 'sr-only visually-hidden']) . $html, ['class' => 'qtype_algorithm_answer']);
     }
 
     /**
@@ -383,6 +429,19 @@ class qtype_algorithm_renderer extends qtype_renderer {
         $question = $qa->get_question();
         if ($question->findbug) {
             return $this->find_bug_answer($qa);
+        }
+        if ($question->is_trace()) {
+            $rows = $question->trace_cells()['rows'];
+            if (!$rows) {
+                return '';
+            }
+            $table = new html_table();
+            $table->attributes['class'] = 'generaltable qtype_algorithm_trace_correct';
+            $table->head = array_merge([''], array_map('s', $question->trace_variables()));
+            foreach ($rows as $i => $row) {
+                $table->data[] = array_merge([get_string('tracerun', 'qtype_algorithm', $i + 1)], array_map('s', $row));
+            }
+            return html_writer::div(get_string('tracecorrect', 'qtype_algorithm'), 'mb-1') . html_writer::table($table);
         }
         if ($question->predict) {
             $value = $question->predict_value()['value'];

@@ -51,8 +51,8 @@ class qtype_algorithm extends question_type {
         return ['qtype_algorithm_options', 'solution', 'template', 'tests', 'afterinput', 'numbers', 'structures', 'showtests',
             'grademethod', 'ignorecase', 'ignorespaces', 'tolerance', 'hidetools', 'parsons', 'distractors', 'stepfactor',
             'maxgrowth', 'maxblocks', 'efficiencypenalty', 'aihints', 'gaps', 'ordercheck', 'strictinit',
-            'predict', 'predictblock', 'predictvar', 'predictnth', 'predictinputs', 'findbug', 'bugblock', 'bugfield', 'bugtext',
-            'bugfix'];
+            'predict', 'predictblock', 'predictvar', 'predictnth', 'predictinputs', 'tracevars', 'tracerows', 'findbug', 'bugblock',
+            'bugfield', 'bugtext', 'bugfix'];
     }
 
     /**
@@ -230,6 +230,10 @@ class qtype_algorithm extends question_type {
         $question->predictvar = substr(trim((string) ($question->predictvar ?? '')), 0, 100);
         $question->predictnth = max(0, min(99999, (int) ($question->predictnth ?? 1)));
         $question->predictinputs = (string) ($question->predictinputs ?? '');
+        // A trace table asks the values of several variables in the first runs of the block (a prediction question).
+        $question->tracevars = implode(', ', \qtype_algorithm\local\trace::variables((string) ($question->tracevars ?? '')));
+        $question->tracerows = $question->predict && $question->tracevars !== ''
+            ? max(0, min(\qtype_algorithm\local\trace::MAX_ROWS, (int) ($question->tracerows ?? 0))) : 0;
         $question->bugblock = substr(trim((string) ($question->bugblock ?? '')), 0, 64);
         $fields = array_unique(array_merge(...array_values(\qtype_algorithm\local\findbug::FIELDS)));
         $question->bugfield = in_array($question->bugfield ?? '', $fields, true) ? $question->bugfield : '';
@@ -271,7 +275,8 @@ class qtype_algorithm extends question_type {
             'parsons' => 0, 'distractors' => 0, 'stepfactor' => 0, 'maxgrowth' => '', 'maxblocks' => 0, 'efficiencypenalty' => 50,
             'aihints' => 0, 'gaps' => 0, 'ordercheck' => 0,
             'strictinit' => 0, 'predict' => 0, 'predictblock' => '', 'predictvar' => '', 'predictnth' => 1, 'predictinputs' => '',
-            'findbug' => 0, 'bugblock' => '', 'bugfield' => '', 'bugtext' => '', 'bugfix' => 0];
+            'tracevars' => '', 'tracerows' => 0, 'findbug' => 0, 'bugblock' => '', 'bugfield' => '', 'bugtext' => '',
+            'bugfix' => 0];
         foreach ($defaults as $field => $default) {
             $question->options->$field = $record && isset($record->$field) ? $record->$field : $default;
         }
@@ -317,6 +322,8 @@ class qtype_algorithm extends question_type {
         $question->predictvar = (string) ($o->predictvar ?? '');
         $question->predictnth = max(0, (int) ($o->predictnth ?? 1));
         $question->predictinputs = (string) ($o->predictinputs ?? '');
+        $question->tracevars = (string) ($o->tracevars ?? '');
+        $question->tracerows = $question->predict ? max(0, (int) ($o->tracerows ?? 0)) : 0;
         $question->findbug = !empty($o->findbug) && !$question->predict;
         $question->bugblock = (string) ($o->bugblock ?? '');
         $question->bugfield = (string) ($o->bugfield ?? '');
@@ -368,7 +375,8 @@ class qtype_algorithm extends question_type {
             'parsons' => 0, 'distractors' => 0, 'stepfactor' => 0, 'maxgrowth' => '', 'maxblocks' => 0, 'efficiencypenalty' => 50,
             'aihints' => 0, 'gaps' => 0, 'ordercheck' => 0,
             'strictinit' => 0, 'predict' => 0, 'predictblock' => '', 'predictvar' => '', 'predictnth' => 1, 'predictinputs' => '',
-            'findbug' => 0, 'bugblock' => '', 'bugfield' => '', 'bugtext' => '', 'bugfix' => 0];
+            'tracevars' => '', 'tracerows' => 0, 'findbug' => 0, 'bugblock' => '', 'bugfield' => '', 'bugtext' => '',
+            'bugfix' => 0];
         foreach ($fields as $field) {
             $qo->$field = $format->getpath($data, ['#', $field, 0, '#'], $defaults[$field] ?? '');
         }

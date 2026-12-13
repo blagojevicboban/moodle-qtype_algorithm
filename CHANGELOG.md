@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.32.0 – 2026-12-14 (stable)
+
+- **Trace tables:** a prediction question can ask for a table instead of one value. The teacher marks a block, lists the variables (up to 6) and chooses the rows (up to 12). Students see the algorithm with the block marked and fill a table: a row for each of the first runs of the block and a column for each variable, the value just before the block runs. Each cell is worth the same, so the mark follows the number of right cells. In the review wrong cells are marked with the right value. The algorithm cannot be run during the attempt.
+- Database: two new fields in qtype_algorithm_options (tracevars, tracerows); the XML export and import and backup carry them.
+- Locked blocks: the 12 other languages are translated.
+- Requires tiny_algorithm 2.38.0 (2026121302).
+
 ## 2.31.0 – 2026-12-13 (stable)
 
 - **Locked blocks:** in the starting template a teacher can lock blocks (Lock in the panel of a block, Lock all blocks above the template). Students see them with a padlock and cannot change, move or delete them, but can add blocks around them. The server checks it: an answer in which a locked block was changed, taken out or deleted gets no marks, whatever the browser sent. No database change (the mark is kept in the template).

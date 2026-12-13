@@ -198,5 +198,20 @@ function xmldb_qtype_algorithm_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026121301, 'qtype', 'algorithm');
     }
+
+    if ($oldversion < 2026121400) {
+        // Trace tables of 2.32: a prediction question that asks the values of several variables in the first runs of a block.
+        $table = new xmldb_table('qtype_algorithm_options');
+        $fields = [
+            new xmldb_field('tracevars', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'predictinputs'),
+            new xmldb_field('tracerows', XMLDB_TYPE_INTEGER, '3', null, XMLDB_NOTNULL, null, '0', 'tracevars'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026121400, 'qtype', 'algorithm');
+    }
     return true;
 }

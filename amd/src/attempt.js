@@ -33,7 +33,7 @@ import {renderProgram} from 'tiny_algorithm/render';
 import {t} from 'tiny_algorithm/strings';
 import {MUTABLE_FIELDS} from 'tiny_algorithm/mutate';
 import {listBlocks} from 'tiny_algorithm/predict';
-import {getStrings} from 'core/str';
+import {getString, getStrings} from 'core/str';
 import Ajax from 'core/ajax';
 
 /**
@@ -315,6 +315,85 @@ export const initPredict = async(containerId, readonly, lang, solution, blockId,
             n.setAttribute('stroke-width', '4');
         });
     }
+};
+
+/**
+ * A trace table: a row for each run of the block and a column for each variable. The cells are kept in a hidden field as
+ * JSON (rows of texts). After the attempt (with marks) a wrong cell shows the value the solution has.
+ *
+ * @param {string} hostId id of the element that receives the table
+ * @param {string} inputId id of the hidden input with the rows
+ * @param {boolean} readonly true when the response can no longer be changed
+ * @param {string[]} vars names of the variables (the columns)
+ * @param {number} rowCount number of rows
+ * @param {?{expected: string[][], cells: boolean[][]}} marks the right values and which cells were right, or null
+ */
+export const initTrace = async(hostId, inputId, readonly, vars, rowCount, marks) => {
+    const host = document.getElementById(hostId);
+    const input = document.getElementById(inputId);
+    if (!host || !input) {
+        return;
+    }
+    let saved = [];
+    try {
+        saved = JSON.parse(input.value || '[]');
+    } catch {
+        saved = [];
+    }
+    const [runLabel, cellLabel] = await Promise.all([
+        getString('tracerun', 'qtype_algorithm', '{n}'), getString('tracecell', 'qtype_algorithm', {var: '{var}', run: '{n}'})]);
+    const table = document.createElement('table');
+    table.className = 'generaltable qtype_algorithm_trace_table';
+    const head = table.createTHead().insertRow();
+    head.append(document.createElement('th'));
+    vars.forEach((name) => {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = name;
+        head.append(th);
+    });
+    const body = table.createTBody();
+    const fields = [];
+    for (let r = 0; r < rowCount; r++) {
+        const tr = body.insertRow();
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = runLabel.replace('{n}', String(r + 1));
+        tr.append(th);
+        fields[r] = [];
+        vars.forEach((name, c) => {
+            const td = tr.insertCell();
+            const field = document.createElement('input');
+            field.type = 'text';
+            field.size = 8;
+            field.maxLength = 60;
+            field.autocomplete = 'off';
+            field.className = 'form-control form-control-sm d-inline-block w-auto';
+            field.value = (saved[r] && saved[r][c]) || '';
+            field.setAttribute('aria-label', cellLabel.replace('{var}', name).replace('{n}', String(r + 1)));
+            field.readOnly = readonly;
+            if (marks && marks.cells[r]) {
+                const right = marks.cells[r][c];
+                td.className = right ? 'table-success' : 'table-danger';
+                if (!right) {
+                    const note = document.createElement('small');
+                    note.className = 'd-block';
+                    note.textContent = marks.expected[r][c];
+                    td.append(field, note);
+                    fields[r][c] = field;
+                    return;
+                }
+            }
+            td.append(field);
+            fields[r][c] = field;
+        });
+    }
+    const save = () => {
+        input.value = fields.some((row) => row.some((f) => f.value.trim() !== '')) ?
+            JSON.stringify(fields.map((row) => row.map((f) => f.value.trim()))) : '';
+    };
+    table.addEventListener('input', save);
+    host.append(table);
 };
 
 /**

@@ -173,9 +173,21 @@ class qtype_algorithm_edit_form extends question_edit_form {
             'rows' => 3, 'cols' => 30,
         ]);
         $mform->setType('predictinputs', PARAM_RAW);
-        foreach (['predictblockarea', 'predictvar', 'predictnth', 'predictinputs'] as $name) {
+        $rows = range(0, \qtype_algorithm\local\trace::MAX_ROWS);
+        $rows = array_combine($rows, $rows);
+        $rows[0] = get_string('tracenone', 'qtype_algorithm');
+        $mform->addElement('select', 'tracerows', get_string('tracerows', 'qtype_algorithm'), $rows);
+        $mform->addHelpButton('tracerows', 'tracerows', 'qtype_algorithm');
+        $mform->addElement('text', 'tracevars', get_string('tracevars', 'qtype_algorithm'), ['size' => 30]);
+        $mform->setType('tracevars', PARAM_RAW_TRIMMED);
+        $mform->hideIf('tracevars', 'tracerows', 'eq', 0);
+        $mform->hideIf('predictvar', 'tracerows', 'neq', 0);
+        $mform->hideIf('predictnth', 'tracerows', 'neq', 0);
+        $mform->hideIf('predictanswer', 'tracerows', 'neq', 0);
+        foreach (['predictblockarea', 'predictvar', 'predictnth', 'predictinputs', 'tracerows'] as $name) {
             $mform->hideIf($name, 'predict', 'notchecked');
         }
+        $mform->hideIf('tracevars', 'predict', 'notchecked');
         $mform->addElement('static', 'predictanswer', get_string('predictanswer', 'qtype_algorithm'), '');
         $mform->hideIf('predictanswer', 'predict', 'notchecked');
 
@@ -280,6 +292,8 @@ class qtype_algorithm_edit_form extends question_edit_form {
             $question->predictvar = $o->predictvar ?? '';
             $question->predictnth = (int) ($o->predictnth ?? 1);
             $question->predictinputs = $o->predictinputs ?? '';
+            $question->tracerows = (int) ($o->tracerows ?? 0);
+            $question->tracevars = $o->tracevars ?? '';
             $question->findbug = $o->findbug ?? 0;
             $question->bugblock = $o->bugblock ?? '';
             $question->bugfield = $o->bugfield ?? '';
@@ -339,6 +353,24 @@ class qtype_algorithm_edit_form extends question_edit_form {
         if (!empty($data['predict'])) {
             if (!$solution) {
                 $errors['solutionarea'] = get_string('nosolution', 'qtype_algorithm');
+            } else if (!empty($data['tracerows'])) {
+                $vars = \qtype_algorithm\local\trace::variables((string) ($data['tracevars'] ?? ''));
+                if (!$vars) {
+                    $errors['tracevars'] = get_string('predictneedvar', 'qtype_algorithm');
+                } else {
+                    $found = \qtype_algorithm\local\trace::cells(
+                        $solution,
+                        (string) ($data['predictinputs'] ?? ''),
+                        (string) ($data['predictblock'] ?? ''),
+                        $vars,
+                        (int) $data['tracerows']
+                    );
+                    if ($found['error'] !== null) {
+                        $errors['tracevars'] = get_string('predictsolutionfails', 'qtype_algorithm', $found['error']);
+                    } else if (!$found['rows']) {
+                        $errors['tracevars'] = get_string('predictnovalue', 'qtype_algorithm');
+                    }
+                }
             } else if (trim((string) ($data['predictvar'] ?? '')) === '') {
                 $errors['predictvar'] = get_string('predictneedvar', 'qtype_algorithm');
             } else {
