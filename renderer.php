@@ -62,6 +62,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
         } else if ($question->gaps > 0 && !$options->readonly) {
             $intro = get_string('gapsintro', 'qtype_algorithm');
             $answerhtml .= html_writer::tag('p', $intro, ['class' => 'qtype_algorithm_parsons']);
+        } else if (!$options->readonly && $question->has_locked_blocks()) {
+            $intro = get_string('lockedintro', 'qtype_algorithm');
+            $answerhtml .= html_writer::tag('p', $intro, ['class' => 'qtype_algorithm_parsons']);
         }
         $containerattrs = ['id' => $containerid, 'class' => 'qtype_algorithm_container'];
         if ($question->has_tests()) {
@@ -306,6 +309,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
                 get_string('missingstructures', 'qtype_algorithm', implode(', ', $names)),
                 'alert alert-warning'
             );
+        }
+        if ($question->locked_changed($response)) {
+            $out .= html_writer::div(get_string('lockedchanged', 'qtype_algorithm'), 'alert alert-warning');
         }
         $problems = $question->efficiency_problems($response);
         if ($problems) {

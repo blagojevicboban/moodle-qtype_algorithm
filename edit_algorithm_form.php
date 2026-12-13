@@ -60,6 +60,8 @@ class qtype_algorithm_edit_form extends question_edit_form {
             'qtype_algorithm_template',
             ['id' => 'qtype_algorithm_template']
         ));
+        $mform->addElement('static', 'lockedtemplatehint', '', get_string('lockedtemplatehint', 'qtype_algorithm'));
+        $mform->hideIf('lockedtemplatehint', 'usetemplate', 'notchecked');
         $mform->addElement('hidden', 'template', '');
         $mform->setType('template', PARAM_RAW);
 

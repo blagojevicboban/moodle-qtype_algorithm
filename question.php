@@ -448,10 +448,37 @@ class qtype_algorithm_question extends question_graded_automatically {
         if ($this->missing_structures($response)) {
             $fraction = 0;
         }
+        if ($fraction > 0 && $this->locked_changed($response)) {
+            $fraction = 0;
+        }
         if ($fraction > 0 && $this->efficiency_problems($response)) {
             $fraction *= 1 - max(0, min(100, $this->efficiencypenalty)) / 100;
         }
         return [$fraction, question_state::graded_state_for_fraction($fraction)];
+    }
+
+    /**
+     * Does the starting template have locked blocks?
+     *
+     * @return bool
+     */
+    public function has_locked_blocks(): bool {
+        $model = $this->template === '' || $this->parsons || $this->gaps > 0 ? null : self::decode_answer($this->template);
+        return !empty($model) && !empty(\qtype_algorithm\local\locked::blocks_of($model));
+    }
+
+    /**
+     * Did the student change, move out or delete a locked block of the template?
+     *
+     * @param array $response the response
+     * @return bool
+     */
+    public function locked_changed(array $response): bool {
+        if ($this->template === '' || $this->parsons || $this->gaps > 0) {
+            return false;
+        }
+        $bad = \qtype_algorithm\local\locked::violations(self::decode_answer($this->template), $this->decode_response($response));
+        return !empty($bad);
     }
 
     /**

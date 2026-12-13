@@ -23,7 +23,7 @@
  */
 import {AlgorithmEditor} from 'tiny_algorithm/editor';
 import {TestsPanel, cleanTest, computeExpected} from 'tiny_algorithm/tests';
-import {cloneProgram, createProgram, deserialize, serialize} from 'tiny_algorithm/model';
+import {cloneProgram, createProgram, deserialize, serialize, walk} from 'tiny_algorithm/model';
 import {CODELAB_LANGS, algorithmToCodelabXml} from 'tiny_algorithm/codelabexport';
 import {languageLabels} from 'tiny_algorithm/codegen';
 import {getString} from 'core/str';
@@ -264,6 +264,8 @@ export const init = async(lang, codeConfig = {}) => {
 
     // Starting template: its own editor, shown when the teacher ticks the option.
     let template = null;
+    const [lockAllLabel, unlockAllLabel] = await Promise.all([
+        getString('lockall', 'qtype_algorithm'), getString('unlockall', 'qtype_algorithm')]);
     const [copyLabel, emptyLabel, exportLabel] = await Promise.all([
         getString('copyfromsolution', 'qtype_algorithm'),
         getString('emptytemplate', 'qtype_algorithm'),
@@ -286,12 +288,25 @@ export const init = async(lang, codeConfig = {}) => {
             workspace(host, lang, () => template.zoom.autoFit());
             template = new AlgorithmEditor(host, {program: load(templateInput) || cloneProgram(solution.getProgram()), lang,
                 chooseLanguage: true,
+                lockTools: true,
                 codeConfig,
                 onChange: (program) => {
                     templateInput.value = serialize(program);
                 }});
+            const lockAll = (on) => {
+                const program = cloneProgram(template.getProgram());
+                program.functions.forEach((fn) => walk(fn.body, (b) => {
+                    if (on) {
+                        b.locked = true;
+                    } else {
+                        delete b.locked;
+                    }
+                }));
+                template.setProgram(program);
+            };
             bar.append(button(copyLabel, () => template.setProgram(cloneProgram(solution.getProgram()))),
-                button(emptyLabel, () => template.setProgram(createProgram())));
+                button(emptyLabel, () => template.setProgram(createProgram())),
+                button(lockAllLabel, () => lockAll(true)), button(unlockAllLabel, () => lockAll(false)));
             templateInput.value = serialize(template.getProgram());
         }
     };

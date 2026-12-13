@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.31.0 – 2026-12-13 (stable)
+
+- **Locked blocks:** in the starting template a teacher can lock blocks (Lock in the panel of a block, Lock all blocks above the template). Students see them with a padlock and cannot change, move or delete them, but can add blocks around them. The server checks it: an answer in which a locked block was changed, taken out or deleted gets no marks, whatever the browser sent. No database change (the mark is kept in the template).
+- Requires tiny_algorithm 2.38.0 (2026121302).
+
 ## 2.30.0 – 2026-12-13 (stable)
 
 - **Find-the-bug questions:** a new kind of question. The teacher chooses one bug from the list of changes of one expression of the solution that the tests notice (or a random one); students see the algorithm with the bug, can run it, see the tests it should pass and choose the block with the bug (in a list or by a click on the diagram). Optionally they also type the corrected expression: half of the mark is for the block, half for a fix that passes every test (any such fix is right). The review marks the block and shows the original text.
