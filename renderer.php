@@ -95,6 +95,13 @@ class qtype_algorithm_renderer extends qtype_renderer {
                 }
             }
         }
+        $tutor = null;
+        if (!$options->readonly && $question->aihints && class_exists('\local_labtutor\local\tutor')) {
+            $tutor = \local_labtutor\local\tutor::config($this->page->context, (int) $question->id);
+            if ($tutor !== null) {
+                $tutor['task'] = \core_text::substr(trim(html_to_text($question->questiontext, 0, false)), 0, 2000);
+            }
+        }
         $this->page->requires->js_call_amd('qtype_algorithm/attempt', 'init', [
             $containerid, $inputname, (bool) $options->readonly, current_language(),
             get_string('noalgorithm', 'qtype_algorithm'),
@@ -102,6 +109,7 @@ class qtype_algorithm_renderer extends qtype_renderer {
                 'codeConfig' => $question->code_config($this->page->context),
                 'hidetools' => (bool) $question->hidetools, 'parsons' => (bool) $question->parsons,
                 'gaps' => $question->gaps > 0, 'classwork' => $this->class_work($qa),
+                'tutor' => $tutor,
                 'ordercheck' => $question->parsons && $question->ordercheck && !$options->readonly
                     ? ['usageid' => (int) $qa->get_usage_id(), 'slot' => (int) $qa->get_slot()] : null],
         ]);
@@ -263,7 +271,10 @@ class qtype_algorithm_renderer extends qtype_renderer {
         if ($question->strictinit) {
             $items[] = get_string('rule_strictinit', 'qtype_algorithm');
         }
-        if ($question->aihints && \tiny_algorithm\local\ai_hint::available($this->page->context)) {
+        $hasai = \tiny_algorithm\local\ai_hint::available($this->page->context)
+            || (class_exists('\local_labtutor\local\tutor')
+                && \local_labtutor\local\tutor::available($this->page->context, (int) $question->id));
+        if ($question->aihints && $hasai) {
             $items[] = get_string('rule_aihints', 'qtype_algorithm');
         }
         return html_writer::alist($items, ['class' => 'qtype_algorithm_rules'] + ($id === '' ? [] : ['id' => $id]));

@@ -23,6 +23,7 @@
 import {AlgorithmEditor} from 'tiny_algorithm/editor';
 import {AlgorithmRunner} from 'tiny_algorithm/runner';
 import {TestsPanel} from 'tiny_algorithm/tests';
+import {generate} from 'tiny_algorithm/codegen';
 import {deserialize, findBlock, serialize} from 'tiny_algorithm/model';
 import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
@@ -109,6 +110,37 @@ const addOrderCheck = (ws, container, current, where) => {
 };
 
 /**
+ * Add the lab tutor (local_labtutor) when the teacher allowed AI hints on this question and the plugin is installed.
+ *
+ * @param {HTMLElement} root the workspace root
+ * @param {AlgorithmEditor} editor
+ * @param {Object} tutor config from local_labtutor\local\tutor::config plus task text
+ */
+const addTutor = async(root, editor, tutor) => {
+    try {
+        const {mount: mountTutor} = await import('local_labtutor/avatar');
+        await mountTutor(root, {
+            contextid: tutor.contextid,
+            kind: 'algorithm',
+            name: tutor.name,
+            ai: tutor.ai,
+            questionid: tutor.questionid || 0,
+            lang: () => '',
+            getTask: () => tutor.task || '',
+            getWork: () => {
+                const p = editor.getProgram();
+                return countBlocks(p) > 0 ? generate('pseudo', p) : '';
+            },
+            getProblem: () => [...root.querySelectorAll('.tiny_algorithm-error, .tiny_algorithm-test-note')]
+                .map((e) => e.textContent.trim()).filter(Boolean).slice(-5).join('\n'),
+            first: true,
+        });
+    } catch (e) {
+        // Optional dependency: without local_labtutor the question works as before.
+    }
+};
+
+/**
  * Initialise the question.
  *
  * @param {string} containerId id of the element that receives the editor or the viewer
@@ -126,10 +158,11 @@ const addOrderCheck = (ws, container, current, where) => {
  * @param {Object} [options.codeConfig] code languages of the site, the course and the question
  * @param {Object|null} [options.ordercheck] the attempt and slot of a Parsons problem whose order can be checked
  * @param {Object|null} [options.classwork] the quiz and slot of the question, for a teacher who may see the answers of the class
+ * @param {Object|null} [options.tutor] optional local_labtutor config when the teacher enabled AI hints on this question
  */
 export const init = async(containerId, inputId, readonly, lang, emptyText,
         {template = '', tests = [], check = {}, hidetools = false, codeConfig = {}, parsons = false, gaps = false,
-            classwork = null, ordercheck = null} = {}) => {
+            classwork = null, ordercheck = null, tutor = null} = {}) => {
     await loadStrings();
     const container = document.getElementById(containerId);
     const input = document.getElementById(inputId);
@@ -207,6 +240,9 @@ export const init = async(containerId, inputId, readonly, lang, emptyText,
     }
     if (classwork) {
         addClassWork(ws, classwork, lang, tests, codeConfig);
+    }
+    if (tutor) {
+        addTutor(ws.root, editor, tutor);
     }
 };
 
