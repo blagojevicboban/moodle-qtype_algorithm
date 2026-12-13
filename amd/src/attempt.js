@@ -341,7 +341,7 @@ export const initTrace = async(hostId, inputId, readonly, vars, rowCount, marks)
         saved = [];
     }
     const [runLabel, cellLabel] = await Promise.all([
-        getString('tracerun', 'qtype_algorithm', '{n}'), getString('tracecell', 'qtype_algorithm', {var: '{var}', run: '{n}'})]);
+        getString('tracerun', 'qtype_algorithm', '{n}'), getString('tracecell', 'qtype_algorithm', {'var': '{var}', run: '{n}'})]);
     const table = document.createElement('table');
     table.className = 'generaltable qtype_algorithm_trace_table';
     const head = table.createTHead().insertRow();
