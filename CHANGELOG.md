@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.32.1 – 2026-12-14 (stable)
+
+- No change of the code. A new build number, because the Marketplace test run of 2.32.0 failed with missing log files.
+- Requires tiny_algorithm 2.38.0 (2026121302).
+
 ## 2.32.0 – 2026-12-14 (stable)
 
 - **Trace tables:** a prediction question can ask for a table instead of one value. The teacher marks a block, lists the variables (up to 6) and chooses the rows (up to 12). Students see the algorithm with the block marked and fill a table: a row for each of the first runs of the block and a column for each variable, the value just before the block runs. Each cell is worth the same, so the mark follows the number of right cells. In the review wrong cells are marked with the right value. The algorithm cannot be run during the attempt.
