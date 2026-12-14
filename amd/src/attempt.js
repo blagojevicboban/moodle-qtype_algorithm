@@ -124,6 +124,8 @@ const addTutor = async(root, editor, tutor) => {
             kind: 'algorithm',
             name: tutor.name,
             ai: tutor.ai,
+            speech: Boolean(tutor.speech),
+            speechlang: tutor.speechlang || '',
             questionid: tutor.questionid || 0,
             lang: () => '',
             getTask: () => tutor.task || '',
