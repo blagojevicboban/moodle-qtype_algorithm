@@ -126,6 +126,24 @@ cases.push(['matrix', prog(dek('i'), dek('j'), dek('n'), B('input', {target: 'n'
     ...outs('a[1, 2] & " " & a[0, n] & " " & Len(a)', 'w[1, 0] & "|" & w[0, 1] & "|"', 'r[1, 2] + r[0, 0]')),
 ['3\n9', '2\n4.7', '1\n5']]);
 cases.push(['matrix one index', prog(mx('m', 'Integer', '2', '3'), out('m[1]'))]);
+// Append: an array that grows (Declare with the size 0), the type of the array applies, errors.
+const appendCall = (arr, value) => B('call', {expr: `Append(${arr}, ${value})`});
+cases.push(['append', prog(dek('a', 'Integer', '0'), dek('n'), B('input', {target: 'n'}),
+    B('for', {variable: 'i', start: '1', end: 'n', step: '1', body: [appendCall('a', 'i * i')]}),
+    out('Len(a)'), out('a[n - 1]'), appendCall('a', '7.9'), out('a[n]'), out('Len(a)')), ['4', '1']]);
+cases.push(['append strings', prog(dek('s', 'String', '0'), appendCall('s', '"x"'), appendCall('s', '5'), out('s[0] & s[1]'), out('Len(s)'))]);
+cases.push(['append to a fixed array', prog(dek('a', 'Integer', '2'), appendCall('a', '1'), out('Len(a)'), out('a[2]'))]);
+cases.push(['append out of range', prog(dek('a', 'Integer', '0'), appendCall('a', '1'), out('a[1]'))]);
+cases.push(['append bad value', prog(dek('a', 'Integer', '0'), appendCall('a', '"abc"'))]);
+cases.push(['append to a scalar', prog(dek('i'), appendCall('i', '1'))]);
+cases.push(['append undeclared', prog(appendCall('zz', '1'))]);
+cases.push(['append arguments', prog(dek('a', 'Integer', '0'), B('call', {expr: 'Append(a)'}))]);
+cases.push(['append in a function', (() => {
+    const q = prog(dek('a', 'Integer', '0'), B('call', {expr: 'Grow(a, 3)'}), out('Len(a)'), out('a[2]'));
+    q.functions.push({name: 'Grow', params: [{name: 'x', type: 'Integer', array: true}, {name: 'v', type: 'Integer'}], returnType: '',
+        body: [appendCall('x', 'v'), appendCall('x', 'v * 2'), appendCall('x', 'v * 3')]});
+    return q;
+})()]);
 cases.push(['array two indexes', prog(dek('a', 'Integer', '3'), out('a[1, 1]'))]);
 cases.push(['matrix row range', prog(mx('m', 'Integer', '2', '3'), out('m[2, 0]'))]);
 cases.push(['matrix column range', prog(mx('m', 'Integer', '2', '3'), out('m[1][3]'))]);

@@ -925,6 +925,9 @@ class interpreter {
                 if (isset($this->funcs[$lname])) {
                     return $this->call_function($this->funcs[$lname], $args);
                 }
+                if ($lname === 'append') {
+                    return $this->append($n, $args, $env);
+                }
                 if ($lname === 'random') {
                     return floor($this->next_random() * js::to_number($args[0] ?? null));
                 }
@@ -946,6 +949,40 @@ class interpreter {
             default:
                 throw new algorithm_error('badexpression');
         }
+    }
+
+    /**
+     * Append(a, value): add an element at the end of a one-dimensional array (as append in tiny_algorithm/interpreter).
+     *
+     * @param array $n the call node
+     * @param array $args evaluated arguments
+     * @param array $env variables
+     * @return null
+     */
+    protected function append(array $n, array $args, array $env) {
+        if (count($n['args']) !== 2) {
+            throw new algorithm_error('argcount', ['name' => $n['name'], 'count' => '2']);
+        }
+        $target = $n['args'][0];
+        if (($target['k'] ?? '') !== 'var') {
+            throw new algorithm_error('notarray', ['name' => $n['name']]);
+        }
+        $v = self::lookup($env, $target['name']);
+        $isrecord = isset($this->records[strtolower(js::to_string($v->type))]);
+        if (($v->dims ?? 0) !== 1 || !($v->value instanceof js_array) || $isrecord) {
+            throw new algorithm_error('notarray', ['name' => $target['name']]);
+        }
+        $count = count($v->value->items) + 1;
+        if ($count > self::MAX_ARRAY_SIZE) {
+            throw new algorithm_error('arraysize', ['size' => (string) $count, 'max' => (string) self::MAX_ARRAY_SIZE]);
+        }
+        $this->cells += 1;
+        if ($this->cells > self::MAX_CELLS) {
+            throw new algorithm_error('memorylimit', ['max' => (string) self::MAX_CELLS]);
+        }
+        $v->cells = (int) ($v->cells ?? 0) + 1;
+        $v->value->items[] = $this->typed($v->type, $args[1], $target['name']);
+        return null;
     }
 
     /**

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **`Append(a, value)`** in the PHP interpreter, as in tiny_algorithm (an array that grows); 10 new parity cases. Needs the tiny_algorithm version that has `Append`.
+
 ## 2.32.1 – 2026-12-14 (stable)
 
 - No change of the code. A new build number, because the Marketplace test run of 2.32.0 failed with missing log files.
