@@ -30,7 +30,7 @@ import {getString} from 'core/str';
 import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
 import {listBlocks, valueBefore} from 'tiny_algorithm/predict';
-import {detectedMutations} from 'tiny_algorithm/mutate';
+import {detectedMutations, mutations, openMutationReport} from 'tiny_algorithm/mutate';
 
 /**
  * Algorithm stored in a hidden field, or null.
@@ -135,10 +135,17 @@ const setupFindbug = async(solution, getTests, check, lang) => {
     const field = (name) => document.querySelector(`input[name="${name}"]`);
     const [blockInput, fieldInput, textInput] = ['bugblock', 'bugfield', 'bugtext'].map(field);
     const toggle = document.querySelector('input[type="checkbox"][name="findbug"]');
+    const breakToggle = document.querySelector('input[type="checkbox"][name="breakalg"]');
     const host = document.getElementById('qtype_algorithm_bugchoice');
     if (!blockInput || !fieldInput || !textInput || !host || !toggle) {
         return {refresh: () => null};
     }
+    const bugRow = host.closest('.fitem, .form-group, .row');
+    const syncRow = () => {
+        if (bugRow) {
+            bugRow.hidden = !(toggle.checked || (breakToggle && breakToggle.checked));
+        }
+    };
     const [noneText, randomText, failsText, chooseText] = await Promise.all([
         getString('findbugnone', 'qtype_algorithm'), getString('findbugrandom', 'qtype_algorithm'),
         getString('findbugfails', 'qtype_algorithm', '{n}'), getString('bugchoice', 'qtype_algorithm')]);
@@ -161,19 +168,23 @@ const setupFindbug = async(solution, getTests, check, lang) => {
         textInput.value = m ? m.after : '';
     };
     const refresh = () => {
-        if (!toggle.checked) {
+        syncRow();
+        const isBreak = Boolean(breakToggle && breakToggle.checked);
+        if (!toggle.checked && !isBreak) {
             return;
         }
         const program = solution.getProgram();
-        const tests = computeExpected(program, getTests(), lang, check()).tests;
-        found = detectedMutations(program, tests, check(), lang);
+        const rawTests = getTests();
+        const tests = rawTests.length ? computeExpected(program, rawTests, lang, check()).tests : [];
+        found = tests.length ? detectedMutations(program, tests, check(), lang)
+            : (isBreak ? mutations(program).map((m) => ({...m, failed: 0})) : []);
         const labels = new Map(listBlocks(program).map((b, i) => [b.id, `${i + 1}. ${b.label}`]));
         select.textContent = '';
         found.forEach((m, i) => {
             const opt = document.createElement('option');
             opt.value = String(i);
-            const fails = failsText.replace('{n}', m.failed);
-            opt.textContent = `${labels.get(m.block) || m.block} | ${m.before} \u2192 ${m.after} (${fails})`;
+            const suffix = m.failed ? ` (${failsText.replace('{n}', m.failed)})` : '';
+            opt.textContent = `${labels.get(m.block) || m.block} | ${m.before} \u2192 ${m.after}${suffix}`;
             select.append(opt);
         });
         const kept = found.findIndex((m) => m.block === blockInput.value && m.field === fieldInput.value &&
@@ -185,6 +196,9 @@ const setupFindbug = async(solution, getTests, check, lang) => {
     select.addEventListener('change', () => choose(Number(select.value)));
     random.addEventListener('click', () => choose(Math.floor(Math.random() * found.length)));
     toggle.addEventListener('change', refresh);
+    if (breakToggle) {
+        breakToggle.addEventListener('change', refresh);
+    }
     refresh();
     return {refresh};
 };
@@ -253,7 +267,8 @@ export const init = async(lang, codeConfig = {}) => {
         findbugLater();
     };
     const panel = new TestsPanel(testsHost, {tests: loadTests(testsInput), mode: 'teacher', lang, check: check(),
-        getSolution: () => solution.getProgram(), hiddenOption: true, weightOption: true, onChange: saveTests});
+        getSolution: () => solution.getProgram(), hiddenOption: true, weightOption: true, onChange: saveTests,
+        onCheckQuality: () => openMutationReport(testsHost, solution.getProgram(), panel.getTests().tests, check(), lang)});
     saveTests(panel.tests);
     [...options, tolerance].forEach((input) => input && input.addEventListener('change', () => {
         panel.check = check();

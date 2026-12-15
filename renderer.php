@@ -55,6 +55,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
         if ($question->findbug) {
             return $result . $this->find_bug($qa, $options, $answer);
         }
+        if ($question->breakalg) {
+            return $result . $this->break_algorithm($qa, $options, $answer);
+        }
         // The editor is the answer field: a group with a legend for screen readers, described by the rules.
         $rulesid = $inputname . '_rules';
         $legend = get_string('answerlegend', 'qtype_algorithm');
@@ -340,6 +343,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
         if ($question->findbug) {
             return $this->find_bug_feedback($question, $qa->get_last_qt_data());
         }
+        if ($question->breakalg) {
+            return $this->break_algorithm_feedback($question, $qa->get_last_qt_data());
+        }
         if (!$question->has_tests()) {
             return '';
         }
@@ -430,6 +436,9 @@ class qtype_algorithm_renderer extends qtype_renderer {
         if ($question->findbug) {
             return $this->find_bug_answer($qa);
         }
+        if ($question->breakalg) {
+            return $this->break_algorithm_answer($qa);
+        }
         if ($question->is_trace()) {
             $rows = $question->trace_cells()['rows'];
             if (!$rows) {
@@ -495,5 +504,94 @@ class qtype_algorithm_renderer extends qtype_renderer {
         $a = (object) ['wrong' => s($question->bugtext), 'right' => s((string) ($block[$question->bugfield] ?? ''))];
         return html_writer::div(get_string('findbugcorrect', 'qtype_algorithm', $a), 'mb-1') .
             html_writer::div('', 'qtype_algorithm_container', ['id' => $id]);
+    }
+
+    /**
+     * Break-the-algorithm (counterexample) question: runnable buggy algorithm and a textarea for counterexample inputs.
+     *
+     * @param question_attempt $qa the attempt
+     * @param question_display_options $options display options
+     * @param string $answer last submitted inputs
+     * @return string HTML
+     */
+    protected function break_algorithm(question_attempt $qa, question_display_options $options, string $answer): string {
+        $question = $qa->get_question();
+        $inputname = $qa->get_qt_field_name('answer');
+        $containerid = $inputname . '_algorithm';
+        $html = html_writer::tag('legend', get_string('answerlegend', 'qtype_algorithm'), ['class' => 'sr-only visually-hidden']);
+        $html .= html_writer::tag('p', get_string('breakalgintro', 'qtype_algorithm'));
+        $html .= html_writer::tag('div', '', ['id' => $containerid, 'class' => 'qtype_algorithm_container']);
+        $attrs = ['name' => $inputname, 'id' => $inputname, 'rows' => 4, 'class' => 'form-control mt-1 w-auto', 'cols' => 40];
+        if ($options->readonly) {
+            $attrs['readonly'] = 'readonly';
+        }
+        $html .= html_writer::tag(
+            'label',
+            get_string('breakalginputlabel', 'qtype_algorithm'),
+            ['for' => $inputname, 'class' => 'mt-2 d-block font-weight-bold fw-bold']
+        );
+        $html .= html_writer::tag('textarea', s($answer), $attrs);
+        if ($qa->get_state() == question_state::$invalid) {
+            $html .= html_writer::nonempty_tag(
+                'div',
+                $question->get_validation_error(['answer' => $answer]),
+                ['class' => 'validationerror']
+            );
+        }
+        $this->page->requires->js_call_amd('qtype_algorithm/attempt', 'showSolution', [
+            $containerid, $question->buggy_program(), current_language(), $question->code_config($this->page->context),
+        ]);
+        return html_writer::tag('fieldset', $html, ['class' => 'qtype_algorithm_answer']);
+    }
+
+    /**
+     * Feedback for a break-the-algorithm response: whether the input broke the buggy algorithm.
+     *
+     * @param qtype_algorithm_question $question the question
+     * @param array $response the response
+     * @return string HTML
+     */
+    protected function break_algorithm_feedback(qtype_algorithm_question $question, array $response): string {
+        if (!$question->is_gradable_response($response)) {
+            return '';
+        }
+        $res = $question->breakalg_result($response);
+        if ($res['status'] === 'invalid') {
+            return html_writer::div(
+                get_string('breakalginvalid', 'qtype_algorithm', s((string) $res['solutionerror'])),
+                'alert alert-warning mb-0'
+            );
+        }
+        if ($res['status'] === 'same') {
+            return html_writer::div(
+                get_string('breakalgsame', 'qtype_algorithm', s(trim($res['expected']))),
+                'alert alert-info mb-0'
+            );
+        }
+        if ($res['error'] !== null) {
+            return html_writer::div(
+                get_string('breakalgrighterr', 'qtype_algorithm', s($res['error'])),
+                'alert alert-success mb-0'
+            );
+        }
+        $a = (object) ['expected' => s(trim($res['expected'])), 'actual' => s(trim($res['actual']))];
+        return html_writer::div(get_string('breakalgright', 'qtype_algorithm', $a), 'alert alert-success mb-0');
+    }
+
+    /**
+     * Example counterexample (if any test detects the bug) and the teacher's correct solution.
+     *
+     * @param question_attempt $qa the attempt
+     * @return string HTML
+     */
+    protected function break_algorithm_answer(question_attempt $qa): string {
+        $question = $qa->get_question();
+        $example = $question->breakalg_example();
+        $out = '';
+        if ($example !== null) {
+            $out .= html_writer::div(get_string('breakalgexample', 'qtype_algorithm'), 'mb-1') .
+                html_writer::tag('pre', s($example), ['class' => 'mb-2']);
+        }
+        return $out . $this->find_bug_answer($qa);
     }
 }

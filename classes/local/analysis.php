@@ -31,6 +31,9 @@ class analysis {
     /** Most errors listed. */
     const TOP_ERRORS = 5;
 
+    /** Most structural clusters listed. */
+    const TOP_CLUSTERS = 8;
+
     /** Longest output or error text kept (characters). */
     const MAX_TEXT = 200;
 
@@ -62,6 +65,7 @@ class analysis {
         $norun = 0;
         $efficiency = 0;
         $failing = [];
+        $clusters = [];
         foreach ($answers as $a) {
             $response = ['answer' => (string) $a['answer']];
             $model = \qtype_algorithm_question::decode_answer($response['answer']);
@@ -117,6 +121,26 @@ class analysis {
             if (!$allpass) {
                 $failing[] = $model;
             }
+            $sig = sha1(self::signature($model));
+            $bcount = \qtype_algorithm_question::blocks_of($model);
+            if (!isset($clusters[$sig])) {
+                $clusters[$sig] = [
+                    'label' => self::describe_cluster($model, $bcount),
+                    'count' => 0,
+                    'passed' => 0,
+                    'gradesum' => 0.0,
+                    'graded' => 0,
+                    'blocks' => $bcount,
+                ];
+            }
+            $clusters[$sig]['count']++;
+            if ($allpass) {
+                $clusters[$sig]['passed']++;
+            }
+            if (isset($a['fraction']) && $a['fraction'] !== null && $a['fraction'] >= 0) {
+                $clusters[$sig]['gradesum'] += (float) $a['fraction'];
+                $clusters[$sig]['graded']++;
+            }
         }
 
         $solution = \qtype_algorithm_question::decode_answer((string) $question->solution);
@@ -126,6 +150,17 @@ class analysis {
         }
         arsort($errors);
         arsort($structures);
+        uasort($clusters, fn($x, $y) => $y['count'] <=> $x['count']);
+        $clusterlist = [];
+        foreach (array_slice($clusters, 0, self::TOP_CLUSTERS) as $c) {
+            $clusterlist[] = [
+                'label' => $c['label'],
+                'count' => $c['count'],
+                'passed' => $c['passed'],
+                'avggrade' => $c['graded'] ? (int) round(($c['gradesum'] / $c['graded']) * 100) : -1,
+                'identical' => $c['count'] >= 2 && $c['blocks'] >= 4,
+            ];
+        }
         return [
             'count' => count($blocks),
             'graded' => $graded,
@@ -140,6 +175,7 @@ class analysis {
             'mediansteps' => self::median($steps),
             'failing' => count($failing),
             'blocks' => $solution ? self::missing_blocks($solution, $failing) : [],
+            'clusters' => $clusterlist,
         ];
     }
 
@@ -151,7 +187,94 @@ class analysis {
     public static function analyse_empty(): array {
         return ['count' => 0, 'graded' => 0, 'histogram' => array_fill(0, 10, 0), 'norun' => 0, 'efficiency' => 0,
             'tests' => [], 'errors' => [], 'structures' => [], 'medianblocks' => 0.0, 'solutionblocks' => 0,
-            'mediansteps' => 0.0, 'failing' => 0, 'blocks' => [], 'otherversions' => 0, 'solution' => 'null'];
+            'mediansteps' => 0.0, 'failing' => 0, 'blocks' => [], 'clusters' => [], 'otherversions' => 0, 'solution' => 'null'];
+    }
+
+    /**
+     * Canonical structural AST signature of an algorithm, ignoring variable names, literals and comments.
+     *
+     * @param array $model decoded algorithm model
+     * @return string
+     */
+    public static function signature(array $model): string {
+        $parts = [];
+        foreach ($model['functions'] ?? [] as $f) {
+            if (!is_array($f)) {
+                continue;
+            }
+            $params = is_array($f['params'] ?? null) ? count($f['params']) : 0;
+            $parts[] = 'fn(' . $params . '):[' . self::block_sig($f['body'] ?? []) . ']';
+        }
+        return implode(';', $parts);
+    }
+
+    /**
+     * Canonical structural signature of a list of blocks.
+     *
+     * @param array $list blocks
+     * @return string
+     */
+    protected static function block_sig(array $list): string {
+        $out = [];
+        foreach ($list as $b) {
+            if (!is_array($b)) {
+                continue;
+            }
+            $type = (string) ($b['type'] ?? '');
+            if ($type === '' || $type === 'comment') {
+                continue;
+            }
+            if ($type === 'if') {
+                $out[] = 'if(' . self::block_sig($b['then'] ?? []) . '|' . self::block_sig($b['else'] ?? []) . ')';
+            } else if (in_array($type, ['for', 'while', 'dowhile'], true)) {
+                $out[] = $type . '(' . self::block_sig($b['body'] ?? []) . ')';
+            } else if ($type === 'switch') {
+                $cases = array_map(fn($c) => is_array($c) ? self::block_sig($c['body'] ?? []) : '', $b['cases'] ?? []);
+                $out[] = 'switch(' . implode(',', $cases) . '|' . self::block_sig($b['default'] ?? []) . ')';
+            } else {
+                $out[] = $type;
+            }
+        }
+        return implode(',', $out);
+    }
+
+    /**
+     * Short human-readable description of a structural cluster (control structures used + block count).
+     *
+     * @param array $model decoded algorithm model
+     * @param int $blockcount total blocks
+     * @return string
+     */
+    public static function describe_cluster(array $model, int $blockcount): string {
+        $seen = [];
+        $visit = function (array $list) use (&$visit, &$seen): void {
+            foreach ($list as $b) {
+                if (!is_array($b)) {
+                    continue;
+                }
+                $t = (string) ($b['type'] ?? '');
+                if (in_array($t, ['for', 'while', 'dowhile', 'if', 'switch', 'call'], true)) {
+                    $seen[$t] = true;
+                }
+                foreach (self::CHILDREN as $key) {
+                    if (!empty($b[$key]) && is_array($b[$key])) {
+                        $visit($b[$key]);
+                    }
+                }
+                foreach ($b['cases'] ?? [] as $cs) {
+                    if (is_array($cs) && is_array($cs['body'] ?? null)) {
+                        $visit($cs['body']);
+                    }
+                }
+            }
+        };
+        foreach ($model['functions'] ?? [] as $f) {
+            if (is_array($f) && is_array($f['body'] ?? null)) {
+                $visit($f['body']);
+            }
+        }
+        $tags = $seen ? implode(', ', array_keys($seen)) : 'seq';
+        return $tags . ' · ' . $blockcount;
     }
 
     /**

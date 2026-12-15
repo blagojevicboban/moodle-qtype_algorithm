@@ -213,5 +213,17 @@ function xmldb_qtype_algorithm_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026121400, 'qtype', 'algorithm');
     }
+    if ($oldversion < 2026121502) {
+        $table = new xmldb_table('qtype_algorithm_options');
+        $field = new xmldb_field('breakalg', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'bugfix');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $pfield = new xmldb_field('paramsets', XMLDB_TYPE_TEXT, null, null, null, null, null, 'breakalg');
+        if (!$dbman->field_exists($table, $pfield)) {
+            $dbman->add_field($table, $pfield);
+        }
+        upgrade_plugin_savepoint(true, 2026121502, 'qtype', 'algorithm');
+    }
     return true;
 }

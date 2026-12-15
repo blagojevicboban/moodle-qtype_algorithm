@@ -52,7 +52,7 @@ class qtype_algorithm extends question_type {
             'grademethod', 'ignorecase', 'ignorespaces', 'tolerance', 'hidetools', 'parsons', 'distractors', 'stepfactor',
             'maxgrowth', 'maxblocks', 'efficiencypenalty', 'aihints', 'gaps', 'ordercheck', 'strictinit',
             'predict', 'predictblock', 'predictvar', 'predictnth', 'predictinputs', 'tracevars', 'tracerows', 'findbug', 'bugblock',
-            'bugfield', 'bugtext', 'bugfix'];
+            'bugfield', 'bugtext', 'bugfix', 'breakalg', 'paramsets'];
     }
 
     /**
@@ -276,7 +276,7 @@ class qtype_algorithm extends question_type {
             'aihints' => 0, 'gaps' => 0, 'ordercheck' => 0,
             'strictinit' => 0, 'predict' => 0, 'predictblock' => '', 'predictvar' => '', 'predictnth' => 1, 'predictinputs' => '',
             'tracevars' => '', 'tracerows' => 0, 'findbug' => 0, 'bugblock' => '', 'bugfield' => '', 'bugtext' => '',
-            'bugfix' => 0];
+            'bugfix' => 0, 'breakalg' => 0, 'paramsets' => ''];
         foreach ($defaults as $field => $default) {
             $question->options->$field = $record && isset($record->$field) ? $record->$field : $default;
         }
@@ -325,11 +325,13 @@ class qtype_algorithm extends question_type {
         $question->tracevars = (string) ($o->tracevars ?? '');
         $question->tracerows = $question->predict ? max(0, (int) ($o->tracerows ?? 0)) : 0;
         $question->findbug = !empty($o->findbug) && !$question->predict;
+        $question->breakalg = !empty($o->breakalg) && !$question->predict && !$question->findbug;
+        $question->paramsets = (string) ($o->paramsets ?? '');
         $question->bugblock = (string) ($o->bugblock ?? '');
         $question->bugfield = (string) ($o->bugfield ?? '');
         $question->bugtext = (string) ($o->bugtext ?? '');
         $question->bugfix = !empty($o->bugfix);
-        if ($question->predict || $question->findbug) {
+        if ($question->predict || $question->findbug || $question->breakalg) {
             $question->parsons = false;
             $question->gaps = 0;
             $question->ordercheck = false;
@@ -376,7 +378,7 @@ class qtype_algorithm extends question_type {
             'aihints' => 0, 'gaps' => 0, 'ordercheck' => 0,
             'strictinit' => 0, 'predict' => 0, 'predictblock' => '', 'predictvar' => '', 'predictnth' => 1, 'predictinputs' => '',
             'tracevars' => '', 'tracerows' => 0, 'findbug' => 0, 'bugblock' => '', 'bugfield' => '', 'bugtext' => '',
-            'bugfix' => 0];
+            'bugfix' => 0, 'breakalg' => 0, 'paramsets' => ''];
         foreach ($fields as $field) {
             $qo->$field = $format->getpath($data, ['#', $field, 0, '#'], $defaults[$field] ?? '');
         }

@@ -42,6 +42,8 @@
         <FIELD NAME="bugfield" TYPE="char" LENGTH="32" NOTNULL="false" SEQUENCE="false" COMMENT="Field of the block the bug changed."/>
         <FIELD NAME="bugtext" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="The changed text of that field."/>
         <FIELD NAME="bugfix" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 when students also type the fix, checked by the tests."/>
+        <FIELD NAME="breakalg" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 for a break-the-algorithm (counterexample) question: students enter inputs that break the buggy algorithm."/>
+        <FIELD NAME="paramsets" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Parameter variants (one per line, key=value pairs separated by ; or ,)."/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

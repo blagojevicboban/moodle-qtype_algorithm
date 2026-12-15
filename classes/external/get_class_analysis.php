@@ -109,6 +109,13 @@ class get_class_analysis extends get_class_answers {
                 'id' => new external_value(PARAM_RAW, 'Block of the solution'),
                 'missing' => new external_value(PARAM_FLOAT, 'Share of the wrong answers without a block like it'),
             ])),
+            'clusters' => new external_multiple_structure(new external_single_structure([
+                'label' => new external_value(PARAM_TEXT, 'Structural strategy summary'),
+                'count' => $count('Answers in this structural cluster'),
+                'passed' => $count('Answers in this cluster that passed all tests'),
+                'avggrade' => $count('Average grade percent in this cluster, or -1 if ungraded'),
+                'identical' => new external_value(PARAM_BOOL, 'Whether multiple answers share this exact structure'),
+            ]), 'Structural solution clusters', VALUE_OPTIONAL, []),
             'otherversions' => $count('Answers to another version of the question, not analysed'),
             'solution' => new external_value(PARAM_RAW, 'The solution (JSON), null when there is none'),
         ]);

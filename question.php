@@ -22,7 +22,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_algorithm\local\breakalg;
 use qtype_algorithm\local\findbug;
+use qtype_algorithm\local\params;
 use qtype_algorithm\local\growth;
 use qtype_algorithm\local\tester;
 
@@ -122,6 +124,15 @@ class qtype_algorithm_question extends question_graded_automatically {
     /** @var bool a find-the-bug question: the student sees the solution with one changed expression and finds it */
     public $findbug = false;
 
+    /** @var bool a break-the-algorithm (counterexample) question: the student enters inputs that break the buggy algorithm */
+    public $breakalg = false;
+
+    /** @var string parameter variants (one per line, key=value pairs separated by ; or ,) */
+    public $paramsets = '';
+
+    /** @var bool whether variant parameters have been applied to this question instance */
+    protected $variantapplied = false;
+
     /** @var string id of the block with the bug */
     public $bugblock = '';
 
@@ -199,19 +210,70 @@ class qtype_algorithm_question extends question_graded_automatically {
     }
 
     /**
+     * Number of parameterized variants defined for this question.
+     *
+     * @return int
+     */
+    public function get_num_variants() {
+        $variants = params::parse($this->paramsets);
+        return max(1, count($variants));
+    }
+
+    /**
+     * Apply a parameter variant map to the question text, solution, template, tests and bug/predict fields.
+     *
+     * @param array $map [key => value]
+     */
+    protected function apply_variant_params(array $map): void {
+        if (!$map || $this->variantapplied) {
+            return;
+        }
+        $this->variantapplied = true;
+        $this->questiontext = params::substitute_text($this->questiontext, $map);
+        $this->solution = params::substitute_encoded($this->solution, $map);
+        $this->template = params::substitute_encoded($this->template, $map);
+        $this->predictinputs = params::substitute_text($this->predictinputs, $map);
+        $this->bugtext = params::substitute_text($this->bugtext, $map);
+        $this->tests = params::substitute_tests($this->tests, $map, $this->solution, $this->check_options(), $this->strictinit);
+    }
+
+    /**
      * A Parsons problem gets its blocks in a random order when the attempt starts, a fill-the-gaps problem its gaps;
-     * they are kept in the attempt.
+     * parameterized questions pick their variant here and keep it in the attempt.
      *
      * @param question_attempt_step $step the first step of the attempt
-     * @param int $variant unused
+     * @param int $variant variant number
      */
     public function start_attempt(question_attempt_step $step, $variant) {
+        $variants = params::parse($this->paramsets);
+        if ($variants) {
+            $idx = max(0, ((int) $variant - 1) % count($variants));
+            $map = $variants[$idx];
+            $step->set_qt_var('_variantparams', json_encode($map, JSON_UNESCAPED_UNICODE));
+            $this->apply_variant_params($map);
+        }
         if ($this->parsons) {
             $seed = random_int(1, 2147483646);
             $step->set_qt_var('_parsons', \qtype_algorithm\local\parsons::build($this->solution, $this->distractors, $seed));
         } else if ($this->gaps > 0) {
             $seed = random_int(1, 2147483646);
             $step->set_qt_var('_gaps', \qtype_algorithm\local\gaps::build($this->solution, $this->gaps, $seed));
+        }
+    }
+
+    /**
+     * Restore variant parameters when an existing attempt is loaded.
+     *
+     * @param question_attempt_step $step the first step
+     */
+    public function apply_attempt_state(question_attempt_step $step) {
+        parent::apply_attempt_state($step);
+        $raw = (string) $step->get_qt_var('_variantparams');
+        if ($raw !== '') {
+            $map = json_decode($raw, true);
+            if (is_array($map)) {
+                $this->apply_variant_params($map);
+            }
         }
     }
 
@@ -246,7 +308,8 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return bool
      */
     public function has_tests(): bool {
-        return !$this->predict && !$this->findbug && $this->tests && self::decode_answer($this->solution) !== null;
+        return !$this->predict && !$this->findbug && !$this->breakalg && $this->tests &&
+            self::decode_answer($this->solution) !== null;
     }
 
     /**
@@ -257,7 +320,7 @@ class qtype_algorithm_question extends question_graded_automatically {
      * @return question_behaviour
      */
     public function make_behaviour(question_attempt $qa, $preferredbehaviour) {
-        if (!$this->predict && !$this->findbug && !$this->has_tests()) {
+        if (!$this->predict && !$this->findbug && !$this->breakalg && !$this->has_tests()) {
             return question_engine::make_behaviour('manualgraded', $qa, $preferredbehaviour);
         }
         return parent::make_behaviour($qa, $preferredbehaviour);
@@ -444,6 +507,10 @@ class qtype_algorithm_question extends question_graded_automatically {
             $fraction = $this->findbug_fraction($response);
             return [$fraction, question_state::graded_state_for_fraction($fraction)];
         }
+        if ($this->breakalg) {
+            $fraction = $this->breakalg_fraction($response);
+            return [$fraction, question_state::graded_state_for_fraction($fraction)];
+        }
         $results = $this->test_results($response);
         $passed = 0;
         $weight = 0.0;
@@ -627,6 +694,10 @@ class qtype_algorithm_question extends question_graded_automatically {
         if ($this->findbug) {
             return $this->findbug_summary($response);
         }
+        if ($this->breakalg) {
+            $val = trim((string) ($response['answer'] ?? ''));
+            return $val === '' ? null : str_replace(["\r\n", "\r", "\n"], ', ', $val);
+        }
         if ($this->is_trace()) {
             $summary = \qtype_algorithm\local\trace::summary((string) ($response['answer'] ?? ''));
             return trim($summary, '; ,') === '' ? null : $summary;
@@ -667,6 +738,10 @@ class qtype_algorithm_question extends question_graded_automatically {
             return $block ? ['answer' => $this->bugblock,
                 'fix' => json_encode(findbug::fields_of($block), JSON_UNESCAPED_UNICODE)] : null;
         }
+        if ($this->breakalg) {
+            $example = $this->breakalg_example();
+            return $example === null ? null : ['answer' => $example];
+        }
         if ($this->is_trace()) {
             $rows = $this->trace_cells()['rows'];
             return $rows ? ['answer' => json_encode($rows, JSON_UNESCAPED_UNICODE)] : null;
@@ -690,6 +765,9 @@ class qtype_algorithm_question extends question_graded_automatically {
             $buggy = $id === '' || $this->is_too_large($response) ? null : $this->buggy_model();
             return $buggy !== null && findbug::block($buggy, $id) !== null;
         }
+        if ($this->breakalg) {
+            return trim((string) ($response['answer'] ?? '')) !== '' && !$this->is_too_large($response);
+        }
         if ($this->is_trace()) {
             $cells = array_merge(...\qtype_algorithm\local\trace::rows_of((string) ($response['answer'] ?? '')) ?: [[]]);
             $filled = array_filter($cells, fn($c) => $c !== '');
@@ -711,6 +789,9 @@ class qtype_algorithm_question extends question_graded_automatically {
         if ($this->findbug) {
             return strlen((string) ($response['answer'] ?? '')) > 64 ||
                 strlen((string) ($response['fix'] ?? '')) > findbug::MAX_FIX_LENGTH;
+        }
+        if ($this->breakalg) {
+            return mb_strlen((string) ($response['answer'] ?? '')) > breakalg::MAX_INPUT_LENGTH;
         }
         if ($this->is_trace()) {
             return strlen((string) ($response['answer'] ?? '')) > \qtype_algorithm\local\trace::MAX_ANSWER_LENGTH;
@@ -741,6 +822,10 @@ class qtype_algorithm_question extends question_graded_automatically {
     public function get_validation_error(array $response) {
         if ($this->findbug) {
             return $this->is_complete_response($response) ? '' : get_string('pleasefindbug', 'qtype_algorithm');
+        }
+        if ($this->breakalg) {
+            return $this->is_too_large($response) ? get_string('breakalgtoolong', 'qtype_algorithm', breakalg::MAX_INPUT_LENGTH)
+                : ($this->is_complete_response($response) ? '' : get_string('pleasebreakalg', 'qtype_algorithm'));
         }
         if ($this->is_trace()) {
             return $this->is_too_large($response) ? get_string('toolarge', 'qtype_algorithm', self::MAX_BLOCKS)
@@ -933,5 +1018,45 @@ class qtype_algorithm_question extends question_graded_automatically {
             $parts[] = $field . ': ' . $value;
         }
         return implode('; ', $parts);
+    }
+
+    /**
+     * Evaluate a student's counterexample response against the solution and buggy algorithm.
+     *
+     * @param array $response the response
+     * @return array result of breakalg::evaluate()
+     */
+    public function breakalg_result(array $response): array {
+        $solution = self::decode_answer($this->solution);
+        $buggy = $this->buggy_model();
+        if (!$solution || !$buggy) {
+            return ['valid' => false, 'status' => 'invalid', 'expected' => '', 'actual' => '', 'error' => null,
+                'solutionerror' => ''];
+        }
+        return breakalg::evaluate($solution, $buggy, (string) ($response['answer'] ?? ''), $this->check_options());
+    }
+
+    /**
+     * Grade of a break-the-algorithm response: 1.0 for a valid counterexample, 0.0 otherwise.
+     *
+     * @param array $response the response
+     * @return float
+     */
+    public function breakalg_fraction(array $response): float {
+        return $this->breakalg_result($response)['valid'] ? 1.0 : 0.0;
+    }
+
+    /**
+     * An example counterexample input from the teacher's tests, if any test detects the bug.
+     *
+     * @return string|null
+     */
+    public function breakalg_example(): ?string {
+        $solution = self::decode_answer($this->solution);
+        $buggy = $this->buggy_model();
+        if (!$solution || !$buggy || !$this->tests) {
+            return null;
+        }
+        return breakalg::example_input($solution, $buggy, $this->tests, $this->check_options());
     }
 }

@@ -200,6 +200,16 @@ class qtype_algorithm_edit_form extends question_edit_form {
         );
         $mform->addHelpButton('findbug', 'findbug', 'qtype_algorithm');
         $mform->hideIf('findbug', 'predict', 'checked');
+        $mform->hideIf('findbug', 'breakalg', 'checked');
+        $mform->addElement(
+            'advcheckbox',
+            'breakalg',
+            get_string('breakalg', 'qtype_algorithm'),
+            get_string('breakalg_desc', 'qtype_algorithm')
+        );
+        $mform->addHelpButton('breakalg', 'breakalg', 'qtype_algorithm');
+        $mform->hideIf('breakalg', 'predict', 'checked');
+        $mform->hideIf('breakalg', 'findbug', 'checked');
         $mform->addElement(
             'static',
             'bugarea',
@@ -218,10 +228,9 @@ class qtype_algorithm_edit_form extends question_edit_form {
             get_string('bugfix_desc', 'qtype_algorithm')
         );
         $mform->addHelpButton('bugfix', 'bugfix', 'qtype_algorithm');
-        foreach (['bugarea', 'bugfix'] as $name) {
-            $mform->hideIf($name, 'findbug', 'notchecked');
-            $mform->hideIf($name, 'predict', 'checked');
-        }
+        $mform->hideIf('bugfix', 'findbug', 'notchecked');
+        $mform->hideIf('bugfix', 'predict', 'checked');
+        $mform->hideIf('bugarea', 'predict', 'checked');
 
         // Efficiency: steps compared with the solution, growth, blocks.
         $mform->addElement('header', 'efficiencyheader', get_string('efficiency', 'qtype_algorithm'));
@@ -243,6 +252,15 @@ class qtype_algorithm_edit_form extends question_edit_form {
         $mform->setType('efficiencypenalty', PARAM_INT);
         $mform->setDefault('efficiencypenalty', 50);
         $mform->addHelpButton('efficiencypenalty', 'efficiencypenalty', 'qtype_algorithm');
+
+        $mform->addElement(
+            'textarea',
+            'paramsets',
+            get_string('paramsets', 'qtype_algorithm'),
+            ['rows' => 4, 'cols' => 50, 'placeholder' => 'k=3; limit=20']
+        );
+        $mform->setType('paramsets', PARAM_RAW);
+        $mform->addHelpButton('paramsets', 'paramsets', 'qtype_algorithm');
 
         $mform->addElement(
             'advcheckbox',
@@ -295,6 +313,8 @@ class qtype_algorithm_edit_form extends question_edit_form {
             $question->tracerows = (int) ($o->tracerows ?? 0);
             $question->tracevars = $o->tracevars ?? '';
             $question->findbug = $o->findbug ?? 0;
+            $question->breakalg = $o->breakalg ?? 0;
+            $question->paramsets = (string) ($o->paramsets ?? '');
             $question->bugblock = $o->bugblock ?? '';
             $question->bugfield = $o->bugfield ?? '';
             $question->bugtext = $o->bugtext ?? '';
@@ -386,6 +406,19 @@ class qtype_algorithm_edit_form extends question_edit_form {
                 } else if ($found['value'] === null) {
                     $errors['predictvar'] = get_string('predictnovalue', 'qtype_algorithm');
                 }
+            }
+            return $errors;
+        }
+        if (!empty($data['breakalg'])) {
+            if (!$solution) {
+                $errors['solutionarea'] = get_string('nosolution', 'qtype_algorithm');
+                return $errors;
+            }
+            $block = (string) ($data['bugblock'] ?? '');
+            $field = (string) ($data['bugfield'] ?? '');
+            $before = $block === '' ? null : \qtype_algorithm\local\findbug::block($solution, $block);
+            if (!$before || !array_key_exists($field, \qtype_algorithm\local\findbug::fields_of($before))) {
+                $errors['bugarea'] = get_string('findbugchoose', 'qtype_algorithm');
             }
             return $errors;
         }
