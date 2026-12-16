@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.35.0 – 2026-12-16 (stable)
+
+- **Follow the teacher in a quiz question:** with filter_algorithm 2.21.0 or later, a teacher who may broadcast (`filter/algorithm:broadcast`) gets the button *Broadcast live* in the question and sends the algorithm of the editor; students who attempt the same question are offered to follow it. Following shows the teacher's algorithm read-only beside the student's editor, which is not touched; *Take a copy* puts it into the editor (not for Parsons and fill-the-gaps questions) and *Stop following* removes it. Without the filter the question works as before.
+
 ## 2.34.0 – 2026-12-16 (stable)
 
 - **Break the Algorithm:** students see the solution with one changed expression and enter input values on which the correct algorithm succeeds and the buggy one fails or writes a different output; graded automatically.

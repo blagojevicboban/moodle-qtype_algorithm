@@ -118,7 +118,7 @@ class qtype_algorithm_renderer extends qtype_renderer {
                 'codeConfig' => $question->code_config($this->page->context),
                 'hidetools' => (bool) $question->hidetools, 'parsons' => (bool) $question->parsons,
                 'gaps' => $question->gaps > 0, 'classwork' => $this->class_work($qa),
-                'tutor' => $tutor,
+                'tutor' => $tutor, 'live' => $this->live_options($question, $options),
                 'ordercheck' => $question->parsons && $question->ordercheck && !$options->readonly
                     ? ['usageid' => (int) $qa->get_usage_id(), 'slot' => (int) $qa->get_slot()] : null],
         ]);
@@ -286,6 +286,27 @@ class qtype_algorithm_renderer extends qtype_renderer {
             return null;
         }
         return ['cmid' => (int) $cm->id, 'slot' => (int) $qa->get_slot()];
+    }
+
+    /**
+     * Follow the teacher (filter_algorithm 2.21 or later): the teacher of the course broadcasts the algorithm of the
+     * question, the other users who attempt it may follow. Null when the filter is missing or the question is only shown.
+     *
+     * @param qtype_algorithm_question $question the question
+     * @param question_display_options $options display options
+     * @return array|null contextid, workkey, broadcast, follow and whether a student may copy the algorithm
+     */
+    protected function live_options(qtype_algorithm_question $question, question_display_options $options): ?array {
+        if ($options->readonly || !isloggedin() || isguestuser() || !get_capability_info('filter/algorithm:broadcast')) {
+            return null;
+        }
+        $context = $this->page->context;
+        if (!$context->get_course_context(false)) {
+            return null;
+        }
+        $broadcast = has_capability('filter/algorithm:broadcast', $context);
+        return ['contextid' => (int) $context->id, 'workkey' => 'q' . (int) $question->id, 'broadcast' => $broadcast,
+            'follow' => !$broadcast, 'copy' => !$question->parsons && $question->gaps == 0];
     }
 
     /**

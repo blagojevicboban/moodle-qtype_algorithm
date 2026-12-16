@@ -157,6 +157,78 @@ const addTutor = async(root, editor, tutor) => {
 };
 
 /**
+ * Follow the teacher (filter_algorithm/live) in a question: the teacher's button Broadcast live sends the algorithm of
+ * the editor; a student is offered to follow it. Following shows the teacher's algorithm read-only beside the student's
+ * editor, which is not touched; Take a copy puts it into the editor (an answer) and Stop following removes it. The
+ * filter is optional: without it (or with an older one) the question works as before.
+ *
+ * @param {{root: HTMLElement, bar: HTMLElement}} ws the toolbar of the question
+ * @param {HTMLElement} container the editor
+ * @param {AlgorithmEditor} editor
+ * @param {Object} live {contextid, workkey, broadcast, follow, copy}
+ * @param {Object} opts {lang, codeConfig}
+ * @param {Function} subscribe receives the callback the editor calls after each drawing
+ */
+const addLive = async(ws, container, editor, live, opts, subscribe) => {
+    let module = null;
+    try {
+        module = await import('filter_algorithm/live');
+    } catch (e) {
+        return;
+    }
+    const base = {contextid: live.contextid, workkey: live.workkey};
+    if (live.broadcast) {
+        const bar = document.createElement('span');
+        bar.className = 'filter_algorithm-live';
+        ws.bar.append(bar);
+        module.broadcaster({...base, bar, target: {
+            getState: () => ({program: serialize(editor.getProgram()), position: null}),
+            onChange: subscribe,
+        }});
+        return;
+    }
+    const bar = document.createElement('div');
+    bar.className = 'filter_algorithm-live';
+    ws.bar.after(bar);
+    let remote = null;
+    let text = '';
+    const close = () => {
+        if (remote) {
+            remote.host.remove();
+            remote = null;
+        }
+        text = '';
+        container.hidden = false;
+    };
+    module.follower({...base, bar, target: {
+        editable: live.copy,
+        apply: (program, position) => {
+            if (!remote || text !== program) {
+                const model = decode(program);
+                if (!model) {
+                    return;
+                }
+                close();
+                const host = document.createElement('div');
+                ws.root.append(host);
+                container.hidden = true;
+                remote = {host, runner: new AlgorithmRunner(host, model, opts), model};
+                text = program;
+            }
+            if (position) {
+                remote.runner.follow(position);
+            }
+        },
+        stop: (keep) => {
+            if (keep && remote) {
+                editor.setProgram(remote.model);
+            }
+            close();
+        },
+    }});
+};
+
+/**
  * Initialise the question.
  *
  * @param {string} containerId id of the element that receives the editor or the viewer
@@ -175,10 +247,11 @@ const addTutor = async(root, editor, tutor) => {
  * @param {Object|null} [options.ordercheck] the attempt and slot of a Parsons problem whose order can be checked
  * @param {Object|null} [options.classwork] the quiz and slot of the question, for a teacher who may see the answers of the class
  * @param {Object|null} [options.tutor] optional local_labtutor config when the teacher enabled AI hints on this question
+ * @param {Object|null} [options.live] follow the teacher: {contextid, workkey, broadcast, follow, copy}, null when it is off
  */
 export const init = async(containerId, inputId, readonly, lang, emptyText,
         {template = '', tests = [], check = {}, hidetools = false, codeConfig = {}, parsons = false, gaps = false,
-            classwork = null, ordercheck = null, tutor = null} = {}) => {
+            classwork = null, ordercheck = null, tutor = null, live = null} = {}) => {
     await loadStrings();
     const container = document.getElementById(containerId);
     const input = document.getElementById(inputId);
@@ -209,6 +282,7 @@ export const init = async(containerId, inputId, readonly, lang, emptyText,
     // The editor also draws again during Run and Step, so a drawing is a change only when the algorithm differs from the
     // last one (stepping through the template must not answer the question or make the test results old).
     let last = null;
+    let liveCallback = null;
     editor = new AlgorithmEditor(container, {
         program: program || decode(template),
         lang,
@@ -219,6 +293,9 @@ export const init = async(containerId, inputId, readonly, lang, emptyText,
         parsons,
         gaps,
         onChange: (current) => {
+            if (liveCallback) {
+                liveCallback();
+            }
             const now = serialize(current);
             if (last === null || now === last) {
                 return;
@@ -259,6 +336,11 @@ export const init = async(containerId, inputId, readonly, lang, emptyText,
     }
     if (tutor) {
         addTutor(ws.root, editor, tutor);
+    }
+    if (live) {
+        addLive(ws, container, editor, live, {lang, codeConfig}, (callback) => {
+            liveCallback = callback;
+        });
     }
 };
 
