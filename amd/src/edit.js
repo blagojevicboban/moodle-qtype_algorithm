@@ -176,8 +176,12 @@ const setupFindbug = async(solution, getTests, check, lang) => {
         const program = solution.getProgram();
         const rawTests = getTests();
         const tests = rawTests.length ? computeExpected(program, rawTests, lang, check()).tests : [];
-        found = tests.length ? detectedMutations(program, tests, check(), lang)
-            : (isBreak ? mutations(program).map((m) => ({...m, failed: 0})) : []);
+        found = [];
+        if (tests.length) {
+            found = detectedMutations(program, tests, check(), lang);
+        } else if (isBreak) {
+            found = mutations(program).map((m) => ({...m, failed: 0}));
+        }
         const labels = new Map(listBlocks(program).map((b, i) => [b.id, `${i + 1}. ${b.label}`]));
         select.textContent = '';
         found.forEach((m, i) => {

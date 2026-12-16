@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.34.0 – 2026-12-16 (stable)
+
+- **Break the Algorithm:** students see the solution with one changed expression and enter input values on which the correct algorithm succeeds and the buggy one fails or writes a different output; graded automatically.
+- **Parameter variants:** `key=value` variants (one per line), one per student; placeholders are replaced in the text, solution, template and tests.
+- **Class analysis:** solutions grouped by normalized structure (AST clusters); mutation testing of the tests in the editor.
+- Requires tiny_algorithm 2.46.0. Lint: one nested ternary in `edit.js`.
+
 ## 2.33.0 – 2026-12-15 (stable)
 
 - **`Append(a, value)`** in the PHP interpreter, as in tiny_algorithm (an array that grows); 10 new parity cases. Requires tiny_algorithm 2.45.0 (2026121501).
