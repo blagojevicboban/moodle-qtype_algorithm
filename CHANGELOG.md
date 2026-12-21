@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Test only: the Parsons and gaps problems that tiny_algorithm makes on a page are the same as those of this plugin (tests/local/exercise_parity_test.php).
+
 ## 2.35.0 – 2026-12-16 (stable)
 
 - **Follow the teacher in a quiz question:** with filter_algorithm 2.21.0 or later, a teacher who may broadcast (`filter/algorithm:broadcast`) gets the button *Broadcast live* in the question and sends the algorithm of the editor; students who attempt the same question are offered to follow it. Following shows the teacher's algorithm read-only beside the student's editor, which is not touched; *Take a copy* puts it into the editor (not for Parsons and fill-the-gaps questions) and *Stop following* removes it. Without the filter the question works as before.
