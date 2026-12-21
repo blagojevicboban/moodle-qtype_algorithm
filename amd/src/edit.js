@@ -29,6 +29,7 @@ import {languageLabels} from 'tiny_algorithm/codegen';
 import {getString} from 'core/str';
 import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
+import {setup as setupPaste} from 'qtype_algorithm/pasteexercise';
 import {listBlocks, valueBefore} from 'tiny_algorithm/predict';
 import {detectedMutations, mutations, openMutationReport} from 'tiny_algorithm/mutate';
 
@@ -252,6 +253,10 @@ export const init = async(lang, codeConfig = {}) => {
             findbugLater();
         }});
     solutionInput.value = serialize(solution.getProgram());
+    const pasteHost = document.getElementById('qtype_algorithm_paste');
+    if (pasteHost) {
+        await setupPaste(pasteHost, solution);
+    }
     predict = setupPredict(solution, await getString('predictnovalue', 'qtype_algorithm'));
 
     // What the tests compare, from the options of the form.

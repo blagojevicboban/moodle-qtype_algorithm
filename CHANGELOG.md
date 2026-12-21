@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.36.0 - 2026-12-22 (stable)
+
+- **Paste exercise** in the question form: what *Copy for a question* of the TinyMCE editor (tiny_algorithm 2.48.0) copied fills in the solution and the options of a Parsons or fill-the-gaps question. The question makes its own wrong blocks (as many as were chosen) and gaps.
 
 - Test only: the Parsons and gaps problems that tiny_algorithm makes on a page are the same as those of this plugin (tests/local/exercise_parity_test.php).
 

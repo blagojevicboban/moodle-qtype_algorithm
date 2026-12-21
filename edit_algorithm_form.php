@@ -40,6 +40,8 @@ class qtype_algorithm_edit_form extends question_edit_form {
         $mform->setExpanded('algorithmheader');
         $mform->addElement('static', 'gradingnote', '', get_string('gradingnote', 'qtype_algorithm'));
 
+        // The button "Paste exercise" (amd/src/pasteexercise.js).
+        $mform->addElement('static', 'pastearea', '', html_writer::div('', '', ['id' => 'qtype_algorithm_paste']));
         $mform->addElement(
             'static',
             'solutionarea',
