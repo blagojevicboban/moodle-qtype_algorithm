@@ -41,6 +41,18 @@ export const parse = (text) => {
         }
         const parsons = data.kind === 'parsons';
         const within = (value, most) => Math.max(0, Math.min(most, Math.floor(Number(value)) || 0));
+        const spec = {};
+        if (parsons && Array.isArray(data.distractorBlocks) && data.distractorBlocks.length) {
+            spec.distractors = data.distractorBlocks.slice(0, 5);
+        }
+        if (!parsons && Array.isArray(data.gapFields) && data.gapFields.length) {
+            spec.gaps = data.gapFields.slice(0, 10);
+        }
+        if (Object.keys(spec).length) {
+            program.exerciseSpec = spec;
+        } else {
+            delete program.exerciseSpec;
+        }
         return {program, parsons, distractors: parsons ? within(data.distractors, 5) : 0,
             gaps: parsons ? 0 : Math.max(1, within(data.gaps, 10)), ordercheck: parsons && Boolean(data.ordercheck)};
     } catch (e) {

@@ -53,11 +53,30 @@ class gaps {
             return '';
         }
         $count = max(1, min(self::MAX_GAPS, $count));
+        $fixed = is_array($model['exerciseSpec']['gaps'] ?? null) ? $model['exerciseSpec']['gaps'] : [];
+        unset($model['exerciseSpec']);
         $candidates = [];
         foreach ($model['functions'] as $k => $f) {
             self::collect($f['body'] ?? [], [$k, 'body'], $candidates);
         }
-        $chosen = self::choose(count($candidates), $count, $seed);
+        $picked = [];
+        if ($fixed) {
+            $wanted = [];
+            foreach (array_slice($fixed, 0, self::MAX_GAPS) as $pair) {
+                if (is_array($pair) && count($pair) >= 2) {
+                    $wanted[(string) $pair[0] . "\0" . (string) $pair[1]] = true;
+                }
+            }
+            foreach ($candidates as $idx => [$path, $field]) {
+                $blk = &self::block($model['functions'], $path);
+                $key = (string) ($blk['id'] ?? '') . "\0" . $field;
+                unset($blk);
+                if (isset($wanted[$key])) {
+                    $picked[] = $idx;
+                }
+            }
+        }
+        $chosen = $picked ? $picked : self::choose(count($candidates), $count, $seed);
         foreach ($chosen as $i) {
             [$path, $field] = $candidates[$i];
             $block = &self::block($model['functions'], $path);

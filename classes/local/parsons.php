@@ -72,12 +72,23 @@ class parsons {
         }
         $p = new self($seed);
         $distractors = max(0, min(self::MAX_DISTRACTORS, $distractors));
+        $chosen = is_array($model['exerciseSpec']['distractors'] ?? null) ? $model['exerciseSpec']['distractors'] : [];
+        unset($model['exerciseSpec']);
         $lists = [];
         foreach ($model['functions'] as $k => $f) {
             $lists[$k] = [];
             $p->flatten($f['body'] ?? [], $lists[$k]);
         }
-        $p->add_distractors($lists, $distractors);
+        if ($chosen && $distractors > 0) {
+            foreach (array_slice($chosen, 0, self::MAX_DISTRACTORS) as $item) {
+                $fn = (int) ($item['fn'] ?? 0);
+                if (isset($lists[$fn]) && is_array($item['block'] ?? null)) {
+                    $lists[$fn][] = $item['block'];
+                }
+            }
+        } else {
+            $p->add_distractors($lists, $distractors);
+        }
         foreach ($model['functions'] as $k => $f) {
             $model['functions'][$k]['body'] = $p->shuffle($lists[$k]);
         }

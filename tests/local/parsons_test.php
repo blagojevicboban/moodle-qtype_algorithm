@@ -122,4 +122,27 @@ final class parsons_test extends \advanced_testcase {
         $start = (string) $step->get_qt_var('_parsons');
         $this->assertCount(7, self::blocks($start));
     }
+
+    public function test_chosen_exercise_spec_distractors_and_gaps(): void {
+        $model = \qtype_algorithm_question::decode_answer(self::solution());
+        $model['exerciseSpec'] = [
+            'distractors' => [
+                ['fn' => 0, 'block' => ['id' => 'dx1', 'type' => 'assign', 'target' => 's', 'expr' => 's - i']],
+            ],
+            'gaps' => [['a', 'expr']],
+        ];
+        $encoded = base64_encode(json_encode($model));
+
+        $pbuilt = parsons::build($encoded, 1, 7);
+        $pdecoded = \qtype_algorithm_question::decode_answer($pbuilt);
+        $this->assertArrayNotHasKey('exerciseSpec', $pdecoded);
+        $pids = array_column($pdecoded['functions'][0]['body'], 'id');
+        $this->assertContains('dx1', $pids);
+
+        $gbuilt = \qtype_algorithm\local\gaps::build($encoded, 1, 7);
+        $gdecoded = \qtype_algorithm_question::decode_answer($gbuilt);
+        $this->assertArrayNotHasKey('exerciseSpec', $gdecoded);
+        $this->assertSame('', $gdecoded['functions'][0]['body'][3]['body'][0]['then'][0]['expr']);
+        $this->assertSame(['expr'], $gdecoded['functions'][0]['body'][3]['body'][0]['then'][0]['gaps']);
+    }
 }
