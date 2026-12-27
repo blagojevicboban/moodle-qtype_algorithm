@@ -110,4 +110,29 @@ final class findbug_test extends \advanced_testcase {
         $this->assertEquals(0, $question->grade_response(['answer' => 'b5', 'fix' => '{"expr":"s + i"}'])[0]);
         $this->assertStringContainsString('end: n', $question->summarise_response(['answer' => 'b4', 'fix' => '{"end":"n"}']));
     }
+
+    public function test_structural_mutations_swap_and_remove(): void {
+        $model = [
+            'functions' => [[
+                'name' => 'Main',
+                'params' => [],
+                'returnType' => '',
+                'body' => [
+                    [
+                        'id' => 'b1',
+                        'type' => 'if',
+                        'cond' => 'x > 0',
+                        'then' => [['id' => 'b2', 'type' => 'output', 'expr' => '"pos"']],
+                        'else' => [['id' => 'b3', 'type' => 'output', 'expr' => '"neg"']],
+                    ],
+                ],
+            ]],
+        ];
+        $swapped = findbug::with_fields($model, 'b1', [findbug::SWAP_BRANCHES_FIELD => 'else / then']);
+        $this->assertSame('"neg"', $swapped['functions'][0]['body'][0]['then'][0]['expr']);
+        $this->assertSame('"pos"', $swapped['functions'][0]['body'][0]['else'][0]['expr']);
+
+        $removed = findbug::with_fields($model, 'b2', [findbug::REMOVE_BLOCK_FIELD => '(removed)']);
+        $this->assertCount(0, $removed['functions'][0]['body'][0]['then']);
+    }
 }

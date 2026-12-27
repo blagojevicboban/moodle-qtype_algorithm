@@ -62,6 +62,11 @@ class findbug {
         return $found ? $model : null;
     }
 
+    /** Special field markers for structural mutations (shared with tiny_algorithm/mutate). */
+    const SWAP_BRANCHES_FIELD = '__swap_branches__';
+    /** Marker for removing a statement block. */
+    const REMOVE_BLOCK_FIELD = '__remove__';
+
     /**
      * Change the block with this id in a list of blocks (and the lists inside it).
      *
@@ -76,6 +81,16 @@ class findbug {
                 continue;
             }
             if ((string) ($b['id'] ?? '') === $id) {
+                if (array_key_exists(self::REMOVE_BLOCK_FIELD, $fields)) {
+                    array_splice($list, $i, 1);
+                    return true;
+                }
+                if (array_key_exists(self::SWAP_BRANCHES_FIELD, $fields) && ($b['type'] ?? '') === 'if') {
+                    $tmp = $list[$i]['then'] ?? [];
+                    $list[$i]['then'] = $list[$i]['else'] ?? [];
+                    $list[$i]['else'] = $tmp;
+                    return true;
+                }
                 foreach (self::FIELDS[$b['type'] ?? ''] ?? [] as $field) {
                     if (array_key_exists($field, $fields) && is_scalar($fields[$field])) {
                         $list[$i][$field] = \core_text::substr((string) $fields[$field], 0, self::MAX_FIELD_LENGTH);
