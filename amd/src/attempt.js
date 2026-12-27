@@ -23,7 +23,7 @@
 import {AlgorithmEditor} from 'tiny_algorithm/editor';
 import {AlgorithmRunner} from 'tiny_algorithm/runner';
 import {TestsPanel} from 'tiny_algorithm/tests';
-import {generate} from 'tiny_algorithm/codegen';
+import {pseudoText} from 'tiny_algorithm/codegenmeta';
 import {deserialize, findBlock, serialize} from 'tiny_algorithm/model';
 import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
@@ -131,7 +131,7 @@ const addTutor = async(root, editor, tutor) => {
             getTask: () => tutor.task || '',
             getWork: () => {
                 const p = editor.getProgram();
-                return countBlocks(p) > 0 ? generate('pseudo', p) : '';
+                return countBlocks(p) > 0 ? pseudoText(p) : '';
             },
             getProblem: () => [...root.querySelectorAll('.tiny_algorithm-error, .tiny_algorithm-test-note')]
                 .map((e) => e.textContent.trim()).filter(Boolean).slice(-5).join('\n'),

@@ -25,7 +25,7 @@ import {AlgorithmEditor} from 'tiny_algorithm/editor';
 import {TestsPanel, cleanTest, computeExpected} from 'tiny_algorithm/tests';
 import {cloneProgram, createProgram, deserialize, serialize, walk} from 'tiny_algorithm/model';
 import {CODELAB_LANGS, algorithmToCodelabXml} from 'tiny_algorithm/codelabexport';
-import {languageLabels} from 'tiny_algorithm/codegen';
+import {languageLabels} from 'tiny_algorithm/codegenmeta';
 import {getString} from 'core/str';
 import {workspace} from 'qtype_algorithm/fullscreen';
 import {load as loadStrings} from 'tiny_algorithm/langstrings';
