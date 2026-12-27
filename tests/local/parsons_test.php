@@ -142,7 +142,9 @@ final class parsons_test extends \advanced_testcase {
         $gbuilt = \qtype_algorithm\local\gaps::build($encoded, 1, 7);
         $gdecoded = \qtype_algorithm_question::decode_answer($gbuilt);
         $this->assertArrayNotHasKey('exerciseSpec', $gdecoded);
-        $this->assertSame('', $gdecoded['functions'][0]['body'][3]['body'][0]['then'][0]['expr']);
-        $this->assertSame(['expr'], $gdecoded['functions'][0]['body'][3]['body'][0]['then'][0]['gaps']);
+        $gapblock = \qtype_algorithm\local\findbug::block($gdecoded, 'a');
+        $this->assertNotNull($gapblock);
+        $this->assertSame('', $gapblock['expr']);
+        $this->assertSame(['expr'], $gapblock['gaps']);
     }
 }
