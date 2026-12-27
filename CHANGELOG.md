@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.37.1 - 2026-12-27 (stable)
+
+- **New icon:** the question type has the same flowchart icon with a large decision diamond as the editor button of tiny_algorithm 2.49.1.
+
 ## 2.37.0 - 2026-12-27 (stable)
 
 - **Exact distractors and gaps from *Make an exercise*:** *Paste exercise* now preserves the teacher's exact chosen wrong blocks and gap fields in Parsons and fill-the-gaps questions.

@@ -25,9 +25,9 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qtype_algorithm';
-$plugin->version = 2026122700;
+$plugin->version = 2026122701;
 $plugin->requires = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '2.37.0';
+$plugin->release = '2.37.1';
 $plugin->dependencies = ['tiny_algorithm' => 2026122700];
