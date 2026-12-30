@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.37.2 - 2026-12-30 (stable)
+
+- **Lab tutor:** with local_labtutor 0.5.1 the tutor learns from the question whether the last run and the tests passed.
+
 ## 2.37.1 - 2026-12-27 (stable)
 
 - **New icon:** the question type has the same flowchart icon with a large decision diamond as the editor button of tiny_algorithm 2.49.1.

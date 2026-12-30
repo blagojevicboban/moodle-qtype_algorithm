@@ -124,7 +124,7 @@ const addTutor = async(root, editor, tutor) => {
             kind: 'algorithm',
             name: tutor.name,
             ai: tutor.ai,
-            openquiz: Boolean(tutor.openquiz),
+            openquiz: tutor.openquiz || '',
             speech: Boolean(tutor.speech),
             speechlang: tutor.speechlang || '',
             questionid: tutor.questionid || 0,
@@ -137,6 +137,10 @@ const addTutor = async(root, editor, tutor) => {
             getProblem: () => [...root.querySelectorAll('.tiny_algorithm-error, .tiny_algorithm-test-note')]
                 .map((e) => e.textContent.trim()).filter(Boolean).slice(-5).join('\n'),
             getOutcome: () => {
+                // After a change of the algorithm the results on the page are those of the previous version.
+                if (root.querySelector('.tiny_algorithm-tests-stale')) {
+                    return '';
+                }
                 if (root.querySelector('.tiny_algorithm-error, .tiny_algorithm-test-mark.tiny_algorithm-fail')) {
                     return 'error';
                 }
