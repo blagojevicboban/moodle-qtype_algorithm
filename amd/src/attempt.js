@@ -124,6 +124,7 @@ const addTutor = async(root, editor, tutor) => {
             kind: 'algorithm',
             name: tutor.name,
             ai: tutor.ai,
+            openquiz: Boolean(tutor.openquiz),
             speech: Boolean(tutor.speech),
             speechlang: tutor.speechlang || '',
             questionid: tutor.questionid || 0,
@@ -135,6 +136,12 @@ const addTutor = async(root, editor, tutor) => {
             },
             getProblem: () => [...root.querySelectorAll('.tiny_algorithm-error, .tiny_algorithm-test-note')]
                 .map((e) => e.textContent.trim()).filter(Boolean).slice(-5).join('\n'),
+            getOutcome: () => {
+                if (root.querySelector('.tiny_algorithm-error, .tiny_algorithm-test-mark.tiny_algorithm-fail')) {
+                    return 'error';
+                }
+                return root.querySelector('.tiny_algorithm-test-mark.tiny_algorithm-pass') ? 'ok' : '';
+            },
             explain: () => {
                 const notes = [...root.querySelectorAll('.tiny_algorithm-error, .tiny_algorithm-test-note')]
                     .map((e) => e.textContent.trim()).filter(Boolean).slice(-3);
